@@ -2,6 +2,7 @@
 #define VENTANA_H
 
 #include "audio.h"
+#include "nivel.h"
 #include "partida.h"
 
 #include <QElapsedTimer>
@@ -11,6 +12,7 @@
 
 #include <vector>
 
+class QEvent;
 class QFrame;
 class QGridLayout;
 class QKeyEvent;

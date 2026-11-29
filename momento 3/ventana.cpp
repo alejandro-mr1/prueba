@@ -8,6 +8,8 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
+#include <algorithm>
+
 namespace
 {
 // el paso fijo separa el avance de la simulación del ritmo de dibujo.

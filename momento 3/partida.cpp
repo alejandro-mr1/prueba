@@ -1,5 +1,8 @@
 #include "partida.h"
 
+#include "infiltracion.h"
+#include "rescate.h"
+
 void partida::iniciar()
 {
     m_nivel = std::make_unique<infiltracion>();

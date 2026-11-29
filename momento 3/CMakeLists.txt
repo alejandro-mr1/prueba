@@ -16,11 +16,14 @@ set(CABECERAS
     civil.h
     geometria.h
     guardia.h
-    niveles.h
+    infiltracion.h
+    nivel.h
     partida.h
+    pendulo.h
     percepcion.h
     personaje.h
     razonamiento.h
+    rescate.h
     ventana.h
     vista.h
 )
@@ -33,11 +36,14 @@ set(FUENTES
     civil.cpp
     guardia.cpp
     main.cpp
-    niveles.cpp
+    infiltracion.cpp
+    nivel.cpp
     partida.cpp
+    pendulo.cpp
     percepcion.cpp
     personaje.cpp
     razonamiento.cpp
+    rescate.cpp
     ventana.cpp
     vista.cpp
 )

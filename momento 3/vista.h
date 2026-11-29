@@ -1,14 +1,16 @@
 #ifndef VISTA_H
 #define VISTA_H
 
-#include "partida.h"
-
 #include <QPixmap>
 #include <QWidget>
 
 #include <array>
 
+class QPaintEvent;
 class QPainter;
+class infiltracion;
+class partida;
+class rescate;
 
 class vista final : public QWidget
 {

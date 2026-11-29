@@ -1,6 +1,7 @@
 #ifndef CIVIL_H
 #define CIVIL_H
 
+#include "geometria.h"
 #include "personaje.h"
 
 class civil final : public personaje

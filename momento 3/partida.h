@@ -1,7 +1,13 @@
 #ifndef PARTIDA_H
 #define PARTIDA_H
 
-#include "niveles.h"
+#include "nivel.h"
+
+#include <memory>
+#include <vector>
+
+class infiltracion;
+class rescate;
 
 enum class pantalla
 {

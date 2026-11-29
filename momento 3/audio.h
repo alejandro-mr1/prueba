@@ -1,7 +1,7 @@
 #ifndef AUDIO_H
 #define AUDIO_H
 
-#include "niveles.h"
+#include "nivel.h"
 
 #include <QSoundEffect>
 

@@ -1,6 +1,7 @@
 #ifndef BATMAN_H
 #define BATMAN_H
 
+#include "geometria.h"
 #include "personaje.h"
 
 class batman final : public personaje

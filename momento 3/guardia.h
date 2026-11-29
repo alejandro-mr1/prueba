@@ -3,6 +3,7 @@
 
 #include "accion.h"
 #include "aprendizaje.h"
+#include "geometria.h"
 #include "percepcion.h"
 #include "personaje.h"
 #include "razonamiento.h"

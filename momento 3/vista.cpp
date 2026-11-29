@@ -1,12 +1,28 @@
 #include "vista.h"
 
+#include "batman.h"
+#include "civil.h"
+#include "geometria.h"
+#include "guardia.h"
+#include "infiltracion.h"
+#include "partida.h"
+#include "pendulo.h"
+#include "razonamiento.h"
+#include "rescate.h"
+
 #include <QFont>
 #include <QLinearGradient>
 #include <QPainter>
 #include <QPainterPath>
 #include <QRadialGradient>
 
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <memory>
+#include <optional>
 #include <stdexcept>
+#include <vector>
 
 namespace
 {
