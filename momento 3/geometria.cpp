@@ -79,38 +79,57 @@ rectangulo rectangulo::ampliado(double radio) const
     return {x - radio, y - radio, ancho + 2 * radio, alto + 2 * radio};
 }
 
+namespace
+{
+bool recortar_eje(double posicion, double delta, double minimo, double maximo, double& entrada, double& salida)
+{
+    if (std::abs(delta) < 0.0001)
+    {
+        return posicion >= minimo && posicion <= maximo;
+    }
+    const double a = (minimo - posicion) / delta;
+    const double b = (maximo - posicion) / delta;
+    entrada = std::max(entrada, std::min(a, b));
+    salida = std::min(salida, std::max(a, b));
+    return entrada <= salida;
+}
+}
+
 bool corta_segmento(const rectangulo& r, punto inicio, punto final)
 {
     const punto d = final - inicio;
     double entrada = 0.0;
     double salida = 1.0;
-    const auto recortar = [&](double posicion, double delta, double minimo, double maximo)
+    if (!recortar_eje(inicio.x, d.x, r.x, r.derecha(), entrada, salida))
     {
-        if (std::abs(delta) < 0.0001)
-        {
-            return posicion >= minimo && posicion <= maximo;
-        }
-        const double a = (minimo - posicion) / delta;
-        const double b = (maximo - posicion) / delta;
-        entrada = std::max(entrada, std::min(a, b));
-        salida = std::min(salida, std::max(a, b));
-        return entrada <= salida;
-    };
-    return recortar(inicio.x, d.x, r.x, r.derecha()) && recortar(inicio.y, d.y, r.y, r.abajo());
+        return false;
+    }
+    return recortar_eje(inicio.y, d.y, r.y, r.abajo(), entrada, salida);
 }
 
 bool linea_libre(punto inicio, punto final, const std::vector<rectangulo>& paredes, double margen)
 {
-    return std::none_of(paredes.begin(), paredes.end(),
-                        [&](const rectangulo& pared)
-                        {
-                            return corta_segmento(pared.ampliado(margen), inicio, final);
-                        });
+    for (const rectangulo& pared : paredes)
+    {
+        const rectangulo obstaculo = pared.ampliado(margen);
+        if (corta_segmento(obstaculo, inicio, final))
+        {
+            return false;
+        }
+    }
+    return true;
 }
 
 bool dentro_de_cono(punto origen, punto objetivo, double angulo, double alcance, double apertura)
 {
-    const punto delta = objetivo - origen;
-    const double longitud = norma(delta);
-    return longitud <= alcance && producto(delta, direccion(angulo)) >= longitud * std::cos(apertura);
+    const punto hacia_objetivo = objetivo - origen;
+    const double magnitud = norma(hacia_objetivo);
+    if (!(magnitud <= alcance))
+    {
+        return false;
+    }
+    const punto orientacion = direccion(angulo);
+    const double producto_punto = producto(hacia_objetivo, orientacion);
+    const double limite_apertura = magnitud * std::cos(apertura);
+    return producto_punto >= limite_apertura;
 }
