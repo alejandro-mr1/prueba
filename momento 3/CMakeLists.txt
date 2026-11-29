@@ -34,6 +34,7 @@ set(FUENTES
     audio.cpp
     batman.cpp
     civil.cpp
+    geometria.cpp
     guardia.cpp
     main.cpp
     infiltracion.cpp
