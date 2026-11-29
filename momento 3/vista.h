@@ -1,4 +1,5 @@
-#pragma once
+#ifndef VISTA_H
+#define VISTA_H
 
 #include "partida.h"
 
@@ -9,24 +10,27 @@
 
 class QPainter;
 
-class Vista final : public QWidget {
+class vista final : public QWidget
+{
 public:
-    explicit Vista(const Partida& partida, QWidget* parent = nullptr);
+    explicit vista(const partida& partida_actual, QWidget* parent = nullptr);
 
 protected:
-    void paintEvent(QPaintEvent* evento) override;
+    void paintEvent(QPaintEvent* evento_actual) override;
 
 private:
-    void pintarMenu(QPainter& p) const;
-    void pintarInfiltracion(QPainter& p, const Infiltracion& nivel) const;
-    void pintarRescate(QPainter& p, const Rescate& nivel) const;
+    void pintar_menu(QPainter& p) const;
+    void pintar_infiltracion(QPainter& p, const infiltracion& nivel_actual) const;
+    void pintar_rescate(QPainter& p, const rescate& nivel_actual) const;
 
-    const Partida& partida_;
-    QPixmap callejones_;
-    QPixmap azoteas_;
-    QPixmap evidencia_;
-    std::array<QPixmap, 4> batmanCenital_;
-    std::array<QPixmap, 4> guardia_;
-    std::array<QPixmap, 6> batmanLateral_;
-    std::array<QPixmap, 4> civiles_;
+    const partida& m_partida;
+    QPixmap m_callejones;
+    QPixmap m_azoteas;
+    QPixmap m_evidencia;
+    std::array<QPixmap, 4> m_batman_cenital;
+    std::array<QPixmap, 4> m_guardia;
+    std::array<QPixmap, 6> m_batman_lateral;
+    std::array<QPixmap, 4> m_civiles;
 };
+
+#endif

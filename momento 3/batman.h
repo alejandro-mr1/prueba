@@ -1,23 +1,27 @@
-#pragma once
+#ifndef BATMAN_H
+#define BATMAN_H
 
 #include "personaje.h"
 
-class Batman final : public Personaje {
+class batman final : public personaje
+{
 public:
-    using Personaje::Personaje;
-    void actualizarHabilidades(double dt);
-    bool activarDetective();
-    void cancelarDetective();
-    double detectiveRestante() const { return detective_; }
-    double esperaDetective() const { return esperaDetective_; }
-    int evidencias() const { return evidencias_; }
-    int detecciones() const { return detecciones_; }
-    void recogerEvidencia() { ++evidencias_; }
-    void registrarDeteccion() { ++detecciones_; }
+    explicit batman(punto posicion);
+    void actualizar_habilidades(double dt);
+    bool activar_detective();
+    void cancelar_detective();
+    double detective_restante() const;
+    double espera_detective() const;
+    int evidencias() const;
+    int detecciones() const;
+    void recoger_evidencia();
+    void registrar_deteccion();
 
 private:
-    double detective_ = 0.0;
-    double esperaDetective_ = 0.0;
-    int evidencias_ = 0;
-    int detecciones_ = 0;
+    double m_detective = 0.0;
+    double m_espera_detective = 0.0;
+    int m_evidencias = 0;
+    int m_detecciones = 0;
 };
+
+#endif

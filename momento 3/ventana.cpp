@@ -8,9 +8,11 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
-namespace {
+namespace
+{
+// el paso fijo separa el avance de la simulación del ritmo de dibujo.
 constexpr double paso = 1.0 / 120.0;
-const auto estilo = QStringLiteral(R"(
+const QString estilo = QStringLiteral(R"(
     QWidget { color: #f4f5ef; font-size: 14px; }
     QFrame#panel { background-color: rgba(13, 18, 27, 246); border: 1px solid #465363; border-radius: 12px; }
     QLabel#categoria { color: #ffd47a; font-weight: 700; font-size: 12px; }
@@ -24,184 +26,226 @@ const auto estilo = QStringLiteral(R"(
 )");
 }
 
-Ventana::Ventana()
-    : vista_(new Vista(partida_, this)), capas_(new QGridLayout(this)), panel_(new QFrame(this)),
-      categoria_(new QLabel(panel_)), titulo_(new QLabel(panel_)), descripcion_(new QLabel(panel_)),
-      principal_(new QPushButton(panel_)),
-      menu_(new QPushButton(QStringLiteral("Volver al menú"), panel_))
+ventana::ventana()
+    : m_vista(new vista(m_partida, this)), m_capas(new QGridLayout(this)), m_panel(new QFrame(this)),
+      m_categoria(new QLabel(m_panel)), m_titulo(new QLabel(m_panel)), m_descripcion(new QLabel(m_panel)),
+      m_principal(new QPushButton(m_panel)), m_menu(new QPushButton(QStringLiteral("Volver al menú"), m_panel))
 {
     setWindowTitle(QStringLiteral("Batman: Operación Bronx"));
     setMinimumSize(800, 480);
     resize(1120, 650);
     setFocusPolicy(Qt::StrongFocus);
     setStyleSheet(estilo);
-    capas_->setContentsMargins(0, 0, 0, 0);
-    capas_->addWidget(vista_, 0, 0, 1, 3);
-    capas_->setColumnStretch(0, 1);
-    capas_->setColumnStretch(1, 7);
-    capas_->setColumnStretch(2, 2);
-    capas_->addWidget(panel_, 0, 1, Qt::AlignLeft | Qt::AlignVCenter);
-    panel_->setObjectName(QStringLiteral("panel"));
-    panel_->setFixedWidth(360);
-    categoria_->setObjectName(QStringLiteral("categoria"));
-    titulo_->setObjectName(QStringLiteral("titulo"));
-    descripcion_->setObjectName(QStringLiteral("descripcion"));
-    principal_->setObjectName(QStringLiteral("principal"));
-    descripcion_->setWordWrap(true);
-    titulo_->setWordWrap(true);
+    m_capas->setContentsMargins(0, 0, 0, 0);
+    m_capas->addWidget(m_vista, 0, 0, 1, 3);
+    m_capas->setColumnStretch(0, 1);
+    m_capas->setColumnStretch(1, 7);
+    m_capas->setColumnStretch(2, 2);
+    m_capas->addWidget(m_panel, 0, 1, Qt::AlignLeft | Qt::AlignVCenter);
+    m_panel->setObjectName(QStringLiteral("panel"));
+    m_panel->setFixedWidth(360);
+    m_categoria->setObjectName(QStringLiteral("categoria"));
+    m_titulo->setObjectName(QStringLiteral("titulo"));
+    m_descripcion->setObjectName(QStringLiteral("descripcion"));
+    m_principal->setObjectName(QStringLiteral("principal"));
+    m_descripcion->setWordWrap(true);
+    m_titulo->setWordWrap(true);
 
-    auto* contenido = new QVBoxLayout(panel_);
+    QVBoxLayout* contenido = new QVBoxLayout(m_panel);
     contenido->setContentsMargins(26, 24, 26, 24);
     contenido->setSpacing(9);
-    contenido->addWidget(categoria_);
-    contenido->addWidget(titulo_);
-    contenido->addWidget(descripcion_);
+    contenido->addWidget(m_categoria);
+    contenido->addWidget(m_titulo);
+    contenido->addWidget(m_descripcion);
     contenido->addSpacing(5);
-    contenido->addWidget(principal_);
-    contenido->addWidget(menu_);
-    connect(principal_, &QPushButton::clicked, this, &Ventana::ejecutarAccionPrincipal);
-    connect(menu_, &QPushButton::clicked, this, [this] {
-        partida_.volverAlMenu();
-        sincronizarPantalla();
-    });
-    connect(&pulso_, &QTimer::timeout, this, &Ventana::actualizar);
-    pulso_.setTimerType(Qt::PreciseTimer);
-    pulso_.start(16);
-    sincronizarPantalla();
+    contenido->addWidget(m_principal);
+    contenido->addWidget(m_menu);
+    connect(m_principal, &QPushButton::clicked, this, &ventana::ejecutar_accion_principal);
+    connect(m_menu, &QPushButton::clicked, this,
+            [this]
+            {
+                m_partida.volver_al_menu();
+                sincronizar_pantalla();
+            });
+    connect(&m_pulso, &QTimer::timeout, this, &ventana::actualizar);
+    m_pulso.setTimerType(Qt::PreciseTimer);
+    m_pulso.start(16);
+    sincronizar_pantalla();
 }
 
-void Ventana::sincronizarPantalla()
+void ventana::sincronizar_pantalla()
 {
-    sostenidas_.clear();
-    pulsos_ = {};
-    acumulado_ = 0.0;
-    reloj_.restart();
-    const Pantalla pantalla = partida_.pantalla();
-    const bool jugando = pantalla == Pantalla::jugando;
-    const bool esMenu = pantalla == Pantalla::menu;
-    audio_.ambiente(jugando && partida_.infiltracion());
-    panel_->setVisible(!jugando);
-    menu_->setVisible(!esMenu && pantalla != Pantalla::victoria);
-    capas_->setAlignment(panel_, esMenu ? Qt::AlignLeft | Qt::AlignVCenter : Qt::AlignCenter);
-    switch (pantalla) {
-    case Pantalla::menu:
-        categoria_->setText(QStringLiteral("BATMAN"));
-        titulo_->setText(QStringLiteral("OPERACIÓN\nBRONX"));
-        descripcion_->setText(QStringLiteral("Investiga los callejones del Bronx y lleva a dos civiles a salvo por las azoteas."));
-        principal_->setText(QStringLiteral("Iniciar operación"));
+    m_sostenidas.clear();
+    m_pulsos = {};
+    m_acumulado = 0.0;
+    m_reloj.restart();
+    const pantalla pantalla_activa = m_partida.pantalla_actual();
+    const bool jugando = pantalla_activa == pantalla::jugando;
+    const bool es_menu = pantalla_activa == pantalla::menu;
+    m_audio.ambiente(jugando && m_partida.infiltracion_activa());
+    m_panel->setVisible(!jugando);
+    m_menu->setVisible(!es_menu && pantalla_activa != pantalla::victoria);
+    if (es_menu)
+    {
+        m_capas->setAlignment(m_panel, Qt::AlignLeft | Qt::AlignVCenter);
+    }
+    else
+    {
+        m_capas->setAlignment(m_panel, Qt::AlignCenter);
+    }
+    switch (pantalla_activa)
+    {
+    case pantalla::menu:
+        m_categoria->setText(QStringLiteral("BATMAN"));
+        m_titulo->setText(QStringLiteral("OPERACIÓN\nBRONX"));
+        m_descripcion->setText(
+            QStringLiteral("Investiga los callejones del Bronx y lleva a dos civiles a salvo por las azoteas."));
+        m_principal->setText(QStringLiteral("Iniciar operación"));
         break;
-    case Pantalla::jugando:
+    case pantalla::jugando:
         setFocus(Qt::OtherFocusReason);
         break;
-    case Pantalla::transicion:
-        categoria_->setText(QStringLiteral("INFILTRACIÓN COMPLETADA"));
-        titulo_->setText(QStringLiteral("Las azoteas"));
-        descripcion_->setText(QStringLiteral("Tenemos la ubicación de los civiles. Usa F para engancharte y suéltate con F cuando avances hacia el otro techo. Llévalos a salvo en tres minutos."));
-        principal_->setText(QStringLiteral("Iniciar rescate"));
+    case pantalla::transicion:
+        m_categoria->setText(QStringLiteral("INFILTRACIÓN COMPLETADA"));
+        m_titulo->setText(QStringLiteral("Las azoteas"));
+        m_descripcion->setText(QStringLiteral(
+            "Tenemos la ubicación de los civiles. Usa F para engancharte y suéltate con F cuando avances hacia el otro techo. Llévalos a salvo en tres minutos."));
+        m_principal->setText(QStringLiteral("Iniciar rescate"));
         break;
-    case Pantalla::derrota:
-        categoria_->setText(QStringLiteral("OPERACIÓN INTERRUMPIDA"));
-        titulo_->setText(QStringLiteral("Misión fallida"));
-        descripcion_->setText(partida_.infiltracion()
-            ? QStringLiteral("Los guardias te descubrieron tres veces.")
-            : QStringLiteral("Se agotó el tiempo de rescate."));
-        principal_->setText(QStringLiteral("Reintentar nivel"));
+    case pantalla::derrota:
+        m_categoria->setText(QStringLiteral("OPERACIÓN INTERRUMPIDA"));
+        m_titulo->setText(QStringLiteral("Misión fallida"));
+        if (m_partida.infiltracion_activa())
+        {
+            m_descripcion->setText(QStringLiteral("Los guardias te descubrieron tres veces."));
+        }
+        else
+        {
+            m_descripcion->setText(QStringLiteral("Se agotó el tiempo de rescate."));
+        }
+        m_principal->setText(QStringLiteral("Reintentar nivel"));
         break;
-    case Pantalla::victoria:
-        categoria_->setText(QStringLiteral("OPERACIÓN COMPLETADA"));
-        titulo_->setText(QStringLiteral("A salvo"));
-        descripcion_->setText(QStringLiteral("Recogiste las tres evidencias y los dos civiles llegaron a la zona segura."));
-        principal_->setText(QStringLiteral("Volver al menú"));
+    case pantalla::victoria:
+        m_categoria->setText(QStringLiteral("OPERACIÓN COMPLETADA"));
+        m_titulo->setText(QStringLiteral("A salvo"));
+        m_descripcion->setText(
+            QStringLiteral("Recogiste las tres evidencias y los dos civiles llegaron a la zona segura."));
+        m_principal->setText(QStringLiteral("Volver al menú"));
         break;
     }
-    if (!jugando) {
-        panel_->raise();
-        principal_->setFocus(Qt::OtherFocusReason);
+    if (!jugando)
+    {
+        m_panel->raise();
+        m_principal->setFocus(Qt::OtherFocusReason);
     }
-    vista_->update();
+    m_vista->update();
 }
 
-void Ventana::ejecutarAccionPrincipal()
+void ventana::ejecutar_accion_principal()
 {
-    switch (partida_.pantalla()) {
-    case Pantalla::menu:
-        partida_.iniciar();
+    switch (m_partida.pantalla_actual())
+    {
+    case pantalla::menu:
+        m_partida.iniciar();
         break;
-    case Pantalla::transicion:
-        partida_.continuarMision();
+    case pantalla::transicion:
+        m_partida.continuar_mision();
         break;
-    case Pantalla::derrota:
-        partida_.reiniciarNivel();
+    case pantalla::derrota:
+        m_partida.reiniciar_nivel();
         break;
-    case Pantalla::victoria:
-        partida_.volverAlMenu();
+    case pantalla::victoria:
+        m_partida.volver_al_menu();
         break;
-    case Pantalla::jugando:
+    case pantalla::jugando:
         return;
     }
-    sincronizarPantalla();
+    sincronizar_pantalla();
 }
 
-Entrada Ventana::entradaActual()
+entrada ventana::entrada_actual()
 {
-    Entrada entrada = pulsos_;
-    pulsos_ = {};
-    entrada.izquierda = sostenidas_.contains(Qt::Key_A);
-    entrada.derecha = sostenidas_.contains(Qt::Key_D);
-    entrada.arriba = sostenidas_.contains(Qt::Key_W);
-    entrada.abajo = sostenidas_.contains(Qt::Key_S);
-    entrada.sigilo = sostenidas_.contains(Qt::Key_Shift);
-    return entrada;
+    entrada controles = m_pulsos;
+    m_pulsos = {};
+    controles.izquierda = m_sostenidas.contains(Qt::Key_A);
+    controles.derecha = m_sostenidas.contains(Qt::Key_D);
+    controles.arriba = m_sostenidas.contains(Qt::Key_W);
+    controles.abajo = m_sostenidas.contains(Qt::Key_S);
+    controles.sigilo = m_sostenidas.contains(Qt::Key_Shift);
+    return controles;
 }
 
-void Ventana::actualizar()
+void ventana::actualizar()
 {
-    const double transcurrido = reloj_.nsecsElapsed() * 1e-9;
-    reloj_.restart();
-    if (partida_.pantalla() != Pantalla::jugando)
-        return;
-    acumulado_ += std::min(transcurrido, 0.20);
-    eventos_.clear();
-    while (acumulado_ >= paso && partida_.pantalla() == Pantalla::jugando) {
-        partida_.actualizar(entradaActual(), paso, eventos_);
-        acumulado_ -= paso;
-    }
-    for (const Evento evento : eventos_)
-        audio_.reproducir(evento);
-    if (partida_.pantalla() != Pantalla::jugando)
-        sincronizarPantalla();
-    vista_->update();
-}
-
-void Ventana::keyPressEvent(QKeyEvent* evento)
-{
-    if (evento->isAutoRepeat())
-        return;
-    if (partida_.pantalla() != Pantalla::jugando) {
-        QWidget::keyPressEvent(evento);
+    const double transcurrido = m_reloj.nsecsElapsed() * 1e-9;
+    m_reloj.restart();
+    if (m_partida.pantalla_actual() != pantalla::jugando)
+    {
         return;
     }
-    sostenidas_.insert(evento->key());
-    switch (evento->key()) {
-    case Qt::Key_E: pulsos_.accion = true; break;
-    case Qt::Key_Q: pulsos_.detective = true; break;
-    case Qt::Key_Space: pulsos_.saltar = true; break;
-    case Qt::Key_F: pulsos_.gancho = true; break;
-    default: break;
+    m_acumulado += std::min(transcurrido, 0.20);
+    m_eventos.clear();
+    while (m_acumulado >= paso && m_partida.pantalla_actual() == pantalla::jugando)
+    {
+        m_partida.actualizar(entrada_actual(), paso, m_eventos);
+        m_acumulado -= paso;
+    }
+    for (const evento evento_actual : m_eventos)
+    {
+        m_audio.reproducir(evento_actual);
+    }
+    if (m_partida.pantalla_actual() != pantalla::jugando)
+    {
+        sincronizar_pantalla();
+    }
+    m_vista->update();
+}
+
+void ventana::keyPressEvent(QKeyEvent* evento_actual)
+{
+    if (evento_actual->isAutoRepeat())
+    {
+        return;
+    }
+    if (m_partida.pantalla_actual() != pantalla::jugando)
+    {
+        QWidget::keyPressEvent(evento_actual);
+        return;
+    }
+    m_sostenidas.insert(evento_actual->key());
+    switch (evento_actual->key())
+    {
+    case Qt::Key_E:
+        m_pulsos.accion = true;
+        break;
+    case Qt::Key_Q:
+        m_pulsos.detective = true;
+        break;
+    case Qt::Key_Space:
+        m_pulsos.saltar = true;
+        break;
+    case Qt::Key_F:
+        m_pulsos.gancho = true;
+        break;
+    default:
+        break;
     }
 }
 
-void Ventana::keyReleaseEvent(QKeyEvent* evento)
+void ventana::keyReleaseEvent(QKeyEvent* evento_actual)
 {
-    if (!evento->isAutoRepeat())
-        sostenidas_.remove(evento->key());
+    if (!evento_actual->isAutoRepeat())
+    {
+        m_sostenidas.remove(evento_actual->key());
+    }
 }
 
-void Ventana::changeEvent(QEvent* evento)
+void ventana::changeEvent(QEvent* evento_actual)
 {
-    QWidget::changeEvent(evento);
-    if (evento->type() == QEvent::ActivationChange && !isActiveWindow()) {
-        sostenidas_.clear();
-        pulsos_ = {};
+    QWidget::changeEvent(evento_actual);
+    if (evento_actual->type() == QEvent::ActivationChange && !isActiveWindow())
+    {
+        m_sostenidas.clear();
+        m_pulsos = {};
     }
 }

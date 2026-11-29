@@ -1,20 +1,24 @@
-#pragma once
+#ifndef AUDIO_H
+#define AUDIO_H
 
 #include "niveles.h"
 
 #include <QSoundEffect>
 
-class Audio {
+class audio
+{
 public:
-    Audio();
+    audio();
     void ambiente(bool activo);
-    void reproducir(Evento evento);
+    void reproducir(evento evento_actual);
 
 private:
-    QSoundEffect ambiente_;
-    QSoundEffect evidencia_;
-    QSoundEffect alerta_;
-    QSoundEffect rescate_;
-    QSoundEffect gancho_;
-    bool ambienteActivo_ = false;
+    QSoundEffect m_ambiente;
+    QSoundEffect m_evidencia;
+    QSoundEffect m_alerta;
+    QSoundEffect m_rescate;
+    QSoundEffect m_gancho;
+    bool m_ambiente_activo = false;
 };
+
+#endif

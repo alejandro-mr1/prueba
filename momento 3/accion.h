@@ -1,19 +1,22 @@
-#pragma once
+#ifndef ACCION_H
+#define ACCION_H
 
 #include "geometria.h"
 
 #include <cstddef>
 #include <vector>
 
-class Accion {
+class accion
+{
 public:
-    Punto avanzar(Punto desde, Punto hacia, double rapidez, double dt,
-                  const std::vector<Rectangulo>& paredes);
+    punto avanzar(punto desde, punto hacia, double rapidez, double dt, const std::vector<rectangulo>& paredes);
     void reiniciar();
 
 private:
-    std::vector<Punto> ruta_;
-    Punto destino_{};
-    std::size_t siguiente_ = 0;
-    double espera_ = 0.0;
+    std::vector<punto> m_ruta;
+    punto m_destino{};
+    std::size_t m_siguiente = 0;
+    double m_espera = 0.0;
 };
+
+#endif

@@ -1,22 +1,33 @@
-#pragma once
+#ifndef PARTIDA_H
+#define PARTIDA_H
 
 #include "niveles.h"
 
-enum class Pantalla { menu, jugando, transicion, derrota, victoria };
+enum class pantalla
+{
+    menu,
+    jugando,
+    transicion,
+    derrota,
+    victoria
+};
 
-class Partida {
+class partida
+{
 public:
     void iniciar();
-    void continuarMision();
-    void reiniciarNivel();
-    void volverAlMenu();
-    void actualizar(const Entrada& entrada, double dt, std::vector<Evento>& eventos);
+    void continuar_mision();
+    void reiniciar_nivel();
+    void volver_al_menu();
+    void actualizar(const entrada& controles, double dt, std::vector<evento>& eventos);
 
-    const Infiltracion* infiltracion() const;
-    const Rescate* rescate() const;
-    Pantalla pantalla() const { return pantalla_; }
+    const infiltracion* infiltracion_activa() const;
+    const rescate* rescate_activo() const;
+    pantalla pantalla_actual() const;
 
 private:
-    Pantalla pantalla_ = Pantalla::menu;
-    std::unique_ptr<Nivel> nivel_;
+    pantalla m_pantalla = pantalla::menu;
+    std::unique_ptr<nivel> m_nivel;
 };
+
+#endif

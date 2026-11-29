@@ -1,4 +1,5 @@
-#pragma once
+#ifndef VENTANA_H
+#define VENTANA_H
 
 #include "audio.h"
 #include "partida.h"
@@ -15,11 +16,12 @@ class QGridLayout;
 class QKeyEvent;
 class QLabel;
 class QPushButton;
-class Vista;
+class vista;
 
-class Ventana final : public QWidget {
+class ventana final : public QWidget
+{
 public:
-    Ventana();
+    ventana();
 
 protected:
     void keyPressEvent(QKeyEvent* evento) override;
@@ -28,24 +30,26 @@ protected:
 
 private:
     void actualizar();
-    void sincronizarPantalla();
-    void ejecutarAccionPrincipal();
-    Entrada entradaActual();
+    void sincronizar_pantalla();
+    void ejecutar_accion_principal();
+    entrada entrada_actual();
 
-    Partida partida_;
-    Audio audio_;
-    Vista* vista_;
-    QGridLayout* capas_;
-    QFrame* panel_;
-    QLabel* categoria_;
-    QLabel* titulo_;
-    QLabel* descripcion_;
-    QPushButton* principal_;
-    QPushButton* menu_;
-    QTimer pulso_;
-    QElapsedTimer reloj_;
-    QSet<int> sostenidas_;
-    Entrada pulsos_;
-    std::vector<Evento> eventos_;
-    double acumulado_ = 0.0;
+    partida m_partida;
+    audio m_audio;
+    vista* m_vista;
+    QGridLayout* m_capas;
+    QFrame* m_panel;
+    QLabel* m_categoria;
+    QLabel* m_titulo;
+    QLabel* m_descripcion;
+    QPushButton* m_principal;
+    QPushButton* m_menu;
+    QTimer m_pulso;
+    QElapsedTimer m_reloj;
+    QSet<int> m_sostenidas;
+    entrada m_pulsos;
+    std::vector<evento> m_eventos;
+    double m_acumulado = 0.0;
 };
+
+#endif

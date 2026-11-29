@@ -2,7 +2,8 @@
 
 #include <QUrl>
 
-namespace {
+namespace
+{
 void cargar(QSoundEffect& sonido, const char* nombre, float volumen)
 {
     sonido.setVolume(volumen);
@@ -10,36 +11,52 @@ void cargar(QSoundEffect& sonido, const char* nombre, float volumen)
 }
 }
 
-Audio::Audio()
+audio::audio()
 {
-    cargar(ambiente_, "ambiente.wav", 0.32f);
-    cargar(evidencia_, "confirmar.wav", 0.64f);
-    cargar(alerta_, "alerta.wav", 0.55f);
-    cargar(rescate_, "rescate.wav", 0.64f);
-    cargar(gancho_, "gancho.wav", 0.48f);
-    ambiente_.setLoopCount(QSoundEffect::Infinite);
-    QObject::connect(&ambiente_, &QSoundEffect::statusChanged, &ambiente_, [this] {
-        if (ambiente_.isLoaded() && ambienteActivo_ && !ambiente_.isPlaying())
-            ambiente_.play();
-    });
+    cargar(m_ambiente, "ambiente.wav", 0.32f);
+    cargar(m_evidencia, "confirmar.wav", 0.64f);
+    cargar(m_alerta, "alerta.wav", 0.55f);
+    cargar(m_rescate, "rescate.wav", 0.64f);
+    cargar(m_gancho, "gancho.wav", 0.48f);
+    m_ambiente.setLoopCount(QSoundEffect::Infinite);
+    QObject::connect(&m_ambiente, &QSoundEffect::statusChanged, &m_ambiente,
+                     [this]
+                     {
+                         if (m_ambiente.isLoaded() && m_ambiente_activo && !m_ambiente.isPlaying())
+                         {
+                             m_ambiente.play();
+                         }
+                     });
 }
 
-void Audio::ambiente(bool activo)
+void audio::ambiente(bool activo)
 {
-    ambienteActivo_ = activo;
-    if (!activo) {
-        ambiente_.stop();
-    } else if (ambiente_.isLoaded() && !ambiente_.isPlaying()) {
-        ambiente_.play();
+    m_ambiente_activo = activo;
+    if (!activo)
+    {
+        m_ambiente.stop();
+    }
+    else if (m_ambiente.isLoaded() && !m_ambiente.isPlaying())
+    {
+        m_ambiente.play();
     }
 }
 
-void Audio::reproducir(Evento evento)
+void audio::reproducir(evento evento_actual)
 {
-    switch (evento) {
-    case Evento::evidencia: evidencia_.play(); break;
-    case Evento::alerta: alerta_.play(); break;
-    case Evento::rescate: rescate_.play(); break;
-    case Evento::gancho: gancho_.play(); break;
+    switch (evento_actual)
+    {
+    case evento::evidencia:
+        m_evidencia.play();
+        break;
+    case evento::alerta:
+        m_alerta.play();
+        break;
+    case evento::rescate:
+        m_rescate.play();
+        break;
+    case evento::gancho:
+        m_gancho.play();
+        break;
     }
 }

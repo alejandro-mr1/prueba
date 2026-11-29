@@ -1,4 +1,5 @@
-#pragma once
+#ifndef GUARDIA_H
+#define GUARDIA_H
 
 #include "accion.h"
 #include "aprendizaje.h"
@@ -10,35 +11,38 @@
 #include <optional>
 #include <vector>
 
-class Guardia final : public Personaje {
+class guardia final : public personaje
+{
 public:
-    Guardia(Punto inicio, std::vector<Punto> patrulla, bool aprende);
-    void actualizar(Punto batman, double ruido, double dt, const PerfilDificultad& perfil,
-                    const std::vector<Rectangulo>& paredes);
-    void reiniciarPatrulla();
-    Conducta conducta() const { return conducta_; }
-    double angulo() const { return angulo_; }
-    double contacto() const { return contacto_; }
-    const Aprendizaje& aprendizaje() const { return aprendizaje_; }
-    bool aprende() const { return aprende_; }
+    guardia(punto inicio, std::vector<punto> patrulla, bool aprende);
+    void actualizar(punto protagonista, double ruido, double dt, const perfil_dificultad& perfil,
+                    const std::vector<rectangulo>& paredes);
+    void reiniciar_patrulla();
+    conducta conducta_actual() const;
+    double angulo() const;
+    double contacto() const;
+    const aprendizaje& obtener_aprendizaje() const;
+    bool aprende() const;
 
 private:
-    Punto objetivoPatrulla();
-    void avanzarPatrulla();
+    punto objetivo_patrulla();
+    void avanzar_patrulla();
 
-    Punto inicio_;
-    std::vector<Punto> patrulla_;
-    bool aprende_;
-    Percepcion percepcion_;
-    Razonamiento razonamiento_;
-    Accion accion_;
-    Aprendizaje aprendizaje_;
-    Conducta conducta_ = Conducta::patrullar;
-    std::optional<Punto> objetivo_;
-    std::optional<Punto> desvio_;
-    std::size_t puntoPatrulla_ = 0;
-    double angulo_ = 0.0;
-    double buscando_ = 0.0;
-    double contacto_ = 0.0;
-    bool encuentroRegistrado_ = false;
+    punto m_inicio;
+    std::vector<punto> m_patrulla;
+    bool m_aprende;
+    percepcion m_percepcion;
+    razonamiento m_razonamiento;
+    accion m_accion;
+    aprendizaje m_aprendizaje;
+    conducta m_conducta = conducta::patrullar;
+    std::optional<punto> m_objetivo;
+    std::optional<punto> m_desvio;
+    std::size_t m_punto_patrulla = 0;
+    double m_angulo = 0.0;
+    double m_buscando = 0.0;
+    double m_contacto = 0.0;
+    bool m_encuentro_registrado = false;
 };
+
+#endif

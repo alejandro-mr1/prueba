@@ -1,51 +1,76 @@
 #include "partida.h"
 
-void Partida::iniciar()
+void partida::iniciar()
 {
-    nivel_ = std::make_unique<Infiltracion>();
-    pantalla_ = Pantalla::jugando;
+    m_nivel = std::make_unique<infiltracion>();
+    m_pantalla = pantalla::jugando;
 }
 
-void Partida::continuarMision()
+void partida::continuar_mision()
 {
-    if (pantalla_ == Pantalla::transicion) {
-        nivel_ = std::make_unique<Rescate>();
-        pantalla_ = Pantalla::jugando;
+    if (m_pantalla == pantalla::transicion)
+    {
+        m_nivel = std::make_unique<rescate>();
+        m_pantalla = pantalla::jugando;
     }
 }
 
-void Partida::reiniciarNivel()
+void partida::reiniciar_nivel()
 {
-    if (rescate()) {
-        nivel_ = std::make_unique<Rescate>();
-        pantalla_ = Pantalla::jugando;
-    } else if (infiltracion()) {
+    if (rescate_activo())
+    {
+        m_nivel = std::make_unique<rescate>();
+        m_pantalla = pantalla::jugando;
+    }
+    else if (infiltracion_activa())
+    {
         iniciar();
     }
 }
 
-void Partida::volverAlMenu()
+void partida::volver_al_menu()
 {
-    nivel_.reset();
-    pantalla_ = Pantalla::menu;
+    m_nivel.reset();
+    m_pantalla = pantalla::menu;
 }
 
-void Partida::actualizar(const Entrada& entrada, double dt, std::vector<Evento>& eventos)
+void partida::actualizar(const entrada& controles, double dt, std::vector<evento>& eventos)
 {
-    if (pantalla_ != Pantalla::jugando)
+    if (m_pantalla != pantalla::jugando)
+    {
         return;
-    nivel_->actualizar(entrada, dt, eventos);
-    switch (nivel_->resultado()) {
-    case Resultado::victoria:
-        pantalla_ = infiltracion() ? Pantalla::transicion : Pantalla::victoria;
+    }
+    m_nivel->actualizar(controles, dt, eventos);
+    switch (m_nivel->resultado_actual())
+    {
+    case resultado::victoria:
+        if (infiltracion_activa())
+        {
+            m_pantalla = pantalla::transicion;
+        }
+        else
+        {
+            m_pantalla = pantalla::victoria;
+        }
         break;
-    case Resultado::derrota:
-        pantalla_ = Pantalla::derrota;
+    case resultado::derrota:
+        m_pantalla = pantalla::derrota;
         break;
-    case Resultado::enCurso:
+    case resultado::en_curso:
         break;
     }
 }
 
-const Infiltracion* Partida::infiltracion() const { return dynamic_cast<const Infiltracion*>(nivel_.get()); }
-const Rescate* Partida::rescate() const { return dynamic_cast<const Rescate*>(nivel_.get()); }
+pantalla partida::pantalla_actual() const
+{
+    return m_pantalla;
+}
+
+const infiltracion* partida::infiltracion_activa() const
+{
+    return dynamic_cast<const infiltracion*>(m_nivel.get());
+}
+const rescate* partida::rescate_activo() const
+{
+    return dynamic_cast<const rescate*>(m_nivel.get());
+}

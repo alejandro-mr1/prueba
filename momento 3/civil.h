@@ -1,16 +1,20 @@
-#pragma once
+#ifndef CIVIL_H
+#define CIVIL_H
 
 #include "personaje.h"
 
-class Civil final : public Personaje {
+class civil final : public personaje
+{
 public:
-    using Personaje::Personaje;
+    explicit civil(punto posicion);
     void rescatar();
-    void llegarASalvo();
-    bool siguiendo() const { return siguiendo_; }
-    bool aSalvo() const { return aSalvo_; }
+    void llegar_a_salvo();
+    bool siguiendo() const;
+    bool a_salvo() const;
 
 private:
-    bool siguiendo_ = false;
-    bool aSalvo_ = false;
+    bool m_siguiendo = false;
+    bool m_a_salvo = false;
 };
+
+#endif

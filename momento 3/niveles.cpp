@@ -2,380 +2,633 @@
 
 #include <stdexcept>
 
-namespace {
-PerfilDificultad crearPerfil()
+namespace
+{
+perfil_dificultad crear_perfil()
 {
     return {115.5, 30.5 * pi / 180.0, 123, 68, 136, 2.625, 1.12, 0.93, 0.99};
 }
 
-constexpr double radioCenital = 11.0;
-constexpr double radioTejado = 11.0;
+constexpr double radio_cenital = 11.0;
+constexpr double radio_tejado = 11.0;
 }
 
-double Reflector::angulo(double tiempo, double factorRapidez) const
+nivel::nivel(punto inicio) : m_batman(std::make_unique<batman>(inicio))
 {
-    return central + amplitud * std::sin(tiempo * frecuencia * factorRapidez + fase);
 }
 
-Infiltracion::Infiltracion()
-    : Nivel(inicio_), perfil_(crearPerfil()),
-      paredes_{{0, 0, 402, 138}, {553, 0, 407, 138}, {0, 138, 112, 422},
-               {819, 138, 141, 422}, {112, 473, 219, 87}, {350, 336, 263, 224},
-               {127, 203, 109, 57}, {235, 173, 76, 44}, {151, 347, 36, 35},
-               {260, 365, 36, 43}, {680, 147, 112, 79}, {621, 448, 57, 92},
-               {763, 312, 37, 51}},
-      reflectores_{{{382, 159}, 0.84, 0.72, 1.18, 0.1, 181, 0.24},
-                   {{633, 308}, 0.55, 1.05, 1.32, 1.6, 171, 0.25}},
-      evidencias_{{{202, 424}, "Registro de vigilancia"}, {{503, 153}, "Mapa de las azoteas"},
+nivel::~nivel() = default;
+
+const batman& nivel::batman_jugador() const
+{
+    return *m_batman;
+}
+
+resultado nivel::resultado_actual() const
+{
+    return m_resultado;
+}
+
+double reflector::angulo(double tiempo, double factor_rapidez) const
+{
+    return central + amplitud * std::sin(tiempo * frecuencia * factor_rapidez + fase);
+}
+
+infiltracion::infiltracion()
+    : nivel(m_inicio), m_perfil(crear_perfil()),
+      m_paredes{{0, 0, 402, 138},    {553, 0, 407, 138},   {0, 138, 112, 422},  {819, 138, 141, 422},
+                {112, 473, 219, 87}, {350, 336, 263, 224}, {127, 203, 109, 57}, {235, 173, 76, 44},
+                {151, 347, 36, 35},  {260, 365, 36, 43},   {680, 147, 112, 79}, {621, 448, 57, 92},
+                {763, 312, 37, 51}},
+      m_reflectores{{{382, 159}, 0.84, 0.72, 1.18, 0.1, 181, 0.24},
+                    {{633, 308}, 0.55, 1.05, 1.32, 1.6, 171, 0.25}},
+      m_evidencias{{{202, 424}, "Registro de vigilancia"},
+                   {{503, 153}, "Mapa de las azoteas"},
                    {{763, 254}, "Ubicación de los civiles"}}
 {
-    guardias_.push_back(std::make_unique<Guardia>(Punto{194, 310},
-        std::vector<Punto>{{317, 305}, {418, 266}, {579, 260}, {491, 144}, {334, 253}, {188, 307}}, true));
-    guardias_.push_back(std::make_unique<Guardia>(Punto{761, 432},
-        std::vector<Punto>{{720, 349}, {742, 263}, {668, 264}, {640, 388}, {723, 429}}, false));
+    m_guardias.push_back(std::make_unique<guardia>(
+        punto{194, 310},
+        std::vector<punto>{{317, 305}, {418, 266}, {579, 260}, {491, 144}, {334, 253}, {188, 307}}, true));
+    m_guardias.push_back(std::make_unique<guardia>(
+        punto{761, 432}, std::vector<punto>{{720, 349}, {742, 263}, {668, 264}, {640, 388}, {723, 429}}, false));
 }
 
-bool Infiltracion::posicionLibre(Punto posicion) const
+const std::vector<rectangulo>& infiltracion::paredes() const
 {
-    return posicion.x >= radioCenital && posicion.x <= anchoVista - radioCenital &&
-           posicion.y >= radioCenital && posicion.y <= altoVista - radioCenital &&
-           std::none_of(paredes_.begin(), paredes_.end(), [&](const Rectangulo& pared) {
-               return pared.ampliado(radioCenital).contiene(posicion);
-           });
+    return m_paredes;
 }
 
-void Infiltracion::mover(const Entrada& entrada, double dt)
+const std::vector<std::unique_ptr<guardia>>& infiltracion::guardias() const
 {
-    const Punto origen = batman_->posicion();
-    const Punto direccionMovimiento{static_cast<double>(entrada.derecha - entrada.izquierda),
-                                    static_cast<double>(entrada.abajo - entrada.arriba)};
-    const bool detective = batman_->detectiveRestante() > 0.0;
-    const double rapidez = detective ? 96.0 : (entrada.sigilo ? 122.0 : 194.0);
-    const Punto desplazamiento = unitario(direccionMovimiento) * (rapidez * dt);
-    Punto siguiente = origen;
-    if (posicionLibre({origen.x + desplazamiento.x, origen.y}))
+    return m_guardias;
+}
+
+const std::vector<reflector>& infiltracion::reflectores() const
+{
+    return m_reflectores;
+}
+
+const std::vector<evidencia>& infiltracion::evidencias() const
+{
+    return m_evidencias;
+}
+
+const perfil_dificultad& infiltracion::perfil() const
+{
+    return m_perfil;
+}
+
+const rectangulo& infiltracion::salida() const
+{
+    return m_salida;
+}
+
+double infiltracion::tiempo() const
+{
+    return m_tiempo;
+}
+
+double infiltracion::alerta() const
+{
+    return m_alerta;
+}
+
+double infiltracion::proteccion() const
+{
+    return m_proteccion;
+}
+
+const char* infiltracion::aviso() const
+{
+    return m_aviso;
+}
+
+bool infiltracion::posicion_libre(punto posicion) const
+{
+    return posicion.x >= radio_cenital && posicion.x <= ancho_vista - radio_cenital &&
+           posicion.y >= radio_cenital && posicion.y <= alto_vista - radio_cenital &&
+           std::none_of(m_paredes.begin(), m_paredes.end(),
+                        [&](const rectangulo& pared)
+                        {
+                            return pared.ampliado(radio_cenital).contiene(posicion);
+                        });
+}
+
+void infiltracion::mover(const entrada& controles, double dt)
+{
+    const punto origen = m_batman->posicion();
+    const punto direccion_movimiento{static_cast<double>(controles.derecha - controles.izquierda),
+                                     static_cast<double>(controles.abajo - controles.arriba)};
+    const bool detective = m_batman->detective_restante() > 0.0;
+    double rapidez = 194.0;
+    if (detective)
+    {
+        rapidez = 96.0;
+    }
+    else if (controles.sigilo)
+    {
+        rapidez = 122.0;
+    }
+    const punto desplazamiento = unitario(direccion_movimiento) * (rapidez * dt);
+    punto siguiente = origen;
+    if (posicion_libre({origen.x + desplazamiento.x, origen.y}))
+    {
         siguiente.x += desplazamiento.x;
-    if (posicionLibre({siguiente.x, origen.y + desplazamiento.y}))
+    }
+    if (posicion_libre({siguiente.x, origen.y + desplazamiento.y}))
+    {
         siguiente.y += desplazamiento.y;
-    batman_->trasladar(siguiente, (siguiente - origen) * (1.0 / dt));
+    }
+    m_batman->trasladar(siguiente, (siguiente - origen) * (1.0 / dt));
 }
 
-void Infiltracion::interactuar(std::vector<Evento>& eventos)
+void infiltracion::interactuar(std::vector<evento>& eventos)
 {
-    const Punto jugador = batman_->posicion();
-    for (Evidencia& evidencia : evidencias_) {
-        if (!evidencia.recogida && distancia(jugador, evidencia.posicion) <= 33.0 &&
-            lineaLibre(jugador, evidencia.posicion, paredes_)) {
-            evidencia.recogida = true;
-            batman_->recogerEvidencia();
-            aviso_ = evidencia.nombre;
-            tiempoAviso_ = 2.25;
-            eventos.push_back(Evento::evidencia);
+    const punto jugador = m_batman->posicion();
+    for (evidencia& pista : m_evidencias)
+    {
+        if (!pista.recogida && distancia(jugador, pista.posicion) <= 33.0 &&
+            linea_libre(jugador, pista.posicion, m_paredes))
+        {
+            pista.recogida = true;
+            m_batman->recoger_evidencia();
+            m_aviso = pista.nombre;
+            m_tiempo_aviso = 2.25;
+            eventos.push_back(evento::evidencia);
             return;
         }
     }
-    if (salida_.ampliado(23).contiene(jugador) && batman_->evidencias() < 3) {
-        aviso_ = "Faltan evidencias para salir";
-        tiempoAviso_ = 2.25;
+    if (m_salida.ampliado(23).contiene(jugador) && m_batman->evidencias() < 3)
+    {
+        m_aviso = "Faltan evidencias para salir";
+        m_tiempo_aviso = 2.25;
     }
 }
 
-void Infiltracion::actualizarVigilancia(double ruido, double dt, std::vector<Evento>& eventos)
+void infiltracion::actualizar_vigilancia(double ruido, double dt, std::vector<evento>& eventos)
 {
-    const Punto jugador = batman_->posicion();
+    const punto jugador = m_batman->posicion();
     double contacto = 0.0;
-    for (const auto& guardia : guardias_) {
-        guardia->actualizar(jugador, ruido, dt, perfil_, paredes_);
-        contacto = std::max(contacto, guardia->contacto() / perfil_.tiempoDeteccionVisual);
-        if (guardia->conducta() == Conducta::perseguir &&
-            distancia(guardia->posicion(), jugador) < 16.0 &&
-            lineaLibre(guardia->posicion(), jugador, paredes_))
+    for (const std::unique_ptr<guardia>& vigilante : m_guardias)
+    {
+        vigilante->actualizar(jugador, ruido, dt, m_perfil, m_paredes);
+        contacto = std::max(contacto, vigilante->contacto() / m_perfil.tiempo_deteccion_visual);
+        if (vigilante->conducta_actual() == conducta::perseguir &&
+            distancia(vigilante->posicion(), jugador) < 16.0 &&
+            linea_libre(vigilante->posicion(), jugador, m_paredes))
+        {
             contacto = 1.0;
+        }
     }
-    const bool iluminado = std::any_of(reflectores_.begin(), reflectores_.end(), [&](const Reflector& foco) {
-        return dentroDeCono(foco.origen, jugador, foco.angulo(tiempo_, perfil_.rapidezReflector),
-                            foco.alcance, foco.semiApertura) && lineaLibre(foco.origen, jugador, paredes_);
-    });
-    exposicion_ = iluminado ? exposicion_ + dt : std::max(0.0, exposicion_ - 1.8 * dt);
-    alerta_ = std::clamp(std::max(contacto, exposicion_ / perfil_.exposicionReflector), 0.0, 1.0);
-    if (alerta_ >= 1.0 && proteccion_ <= 0.0)
-        registrarDeteccion(eventos);
+    const bool iluminado = std::any_of(m_reflectores.begin(), m_reflectores.end(),
+                                       [&](const reflector& foco)
+                                       {
+                                           return dentro_de_cono(foco.origen, jugador,
+                                                                 foco.angulo(m_tiempo, m_perfil.rapidez_reflector),
+                                                                 foco.alcance, foco.semi_apertura) &&
+                                                  linea_libre(foco.origen, jugador, m_paredes);
+                                       });
+    if (iluminado)
+    {
+        m_exposicion = m_exposicion + dt;
+    }
+    else
+    {
+        m_exposicion = std::max(0.0, m_exposicion - 1.8 * dt);
+    }
+    m_alerta = std::clamp(std::max(contacto, m_exposicion / m_perfil.exposicion_reflector), 0.0, 1.0);
+    if (m_alerta >= 1.0 && m_proteccion <= 0.0)
+    {
+        registrar_deteccion(eventos);
+    }
 }
 
-void Infiltracion::registrarDeteccion(std::vector<Evento>& eventos)
+void infiltracion::registrar_deteccion(std::vector<evento>& eventos)
 {
-    batman_->registrarDeteccion();
-    eventos.push_back(Evento::alerta);
-    aviso_ = "Te descubrieron";
-    tiempoAviso_ = 2.0;
-    if (batman_->detecciones() >= 3) {
-        resultado_ = Resultado::derrota;
+    m_batman->registrar_deteccion();
+    eventos.push_back(evento::alerta);
+    m_aviso = "Te descubrieron";
+    m_tiempo_aviso = 2.0;
+    if (m_batman->detecciones() >= 3)
+    {
+        m_resultado = resultado::derrota;
         return;
     }
-    batman_->trasladar(inicio_);
-    batman_->cancelarDetective();
-    for (const auto& guardia : guardias_)
-        guardia->reiniciarPatrulla();
-    proteccion_ = 1.25;
-    exposicion_ = 0.0;
-    alerta_ = 0.0;
+    m_batman->trasladar(m_inicio);
+    m_batman->cancelar_detective();
+    for (const std::unique_ptr<guardia>& vigilante : m_guardias)
+    {
+        vigilante->reiniciar_patrulla();
+    }
+    m_proteccion = 1.25;
+    m_exposicion = 0.0;
+    m_alerta = 0.0;
 }
 
-void Infiltracion::actualizar(const Entrada& entrada, double dt, std::vector<Evento>& eventos)
+void infiltracion::actualizar(const entrada& controles, double dt, std::vector<evento>& eventos)
 {
-    if (resultado_ != Resultado::enCurso)
+    if (m_resultado != resultado::en_curso)
+    {
         return;
-    tiempo_ += dt;
-    proteccion_ = std::max(0.0, proteccion_ - dt);
-    tiempoAviso_ = std::max(0.0, tiempoAviso_ - dt);
-    if (tiempoAviso_ == 0.0)
-        aviso_ = nullptr;
-    batman_->actualizarHabilidades(dt);
-    if (entrada.detective)
-        batman_->activarDetective();
-    mover(entrada, dt);
-    if (entrada.accion)
+    }
+    m_tiempo += dt;
+    m_proteccion = std::max(0.0, m_proteccion - dt);
+    m_tiempo_aviso = std::max(0.0, m_tiempo_aviso - dt);
+    if (m_tiempo_aviso == 0.0)
+    {
+        m_aviso = nullptr;
+    }
+    m_batman->actualizar_habilidades(dt);
+    if (controles.detective)
+    {
+        m_batman->activar_detective();
+    }
+    mover(controles, dt);
+    if (controles.accion)
+    {
         interactuar(eventos);
-    const double ruido = norma(batman_->velocidad()) > 1.0
-        ? (entrada.sigilo || batman_->detectiveRestante() > 0.0 ? 0.19 : 1.0) : 0.0;
-    actualizarVigilancia(ruido, dt, eventos);
-    if (resultado_ == Resultado::enCurso && batman_->evidencias() == 3 &&
-        salida_.contiene(batman_->posicion()))
-        resultado_ = Resultado::victoria;
+    }
+    double ruido = 0.0;
+    if (norma(m_batman->velocidad()) > 1.0)
+    {
+        if (controles.sigilo || m_batman->detective_restante() > 0.0)
+        {
+            ruido = 0.19;
+        }
+        else
+        {
+            ruido = 1.0;
+        }
+    }
+    actualizar_vigilancia(ruido, dt, eventos);
+    if (m_resultado == resultado::en_curso && m_batman->evidencias() == 3 &&
+        m_salida.contiene(m_batman->posicion()))
+    {
+        m_resultado = resultado::victoria;
+    }
 }
 
-Pendulo::Pendulo(Punto anclaje, Punto posicionInicial, Punto velocidadInicial,
-                 double rapidezMinima, int orientacion)
-    : anclaje_(anclaje), longitud_(distancia(anclaje, posicionInicial)),
-      angulo_(std::atan2(posicionInicial.x - anclaje.x, posicionInicial.y - anclaje.y))
+pendulo::pendulo(punto anclaje, punto posicion_inicial, punto velocidad_inicial, double rapidez_minima,
+                 int orientacion)
+    : m_anclaje(anclaje), m_longitud(distancia(anclaje, posicion_inicial)),
+      m_angulo(std::atan2(posicion_inicial.x - anclaje.x, posicion_inicial.y - anclaje.y))
 {
-    if (!std::isfinite(longitud_) || longitud_ < 1.0)
+    if (!std::isfinite(m_longitud) || m_longitud < 1.0)
+    {
         throw std::invalid_argument("La cuerda del gancho necesita una longitud válida.");
-    rapidezAngular_ = producto(velocidadInicial, {std::cos(angulo_), -std::sin(angulo_)}) / longitud_;
-    if (std::abs(rapidezAngular_) < rapidezMinima)
-        rapidezAngular_ = rapidezMinima * orientacion;
+    }
+    m_rapidez_angular = producto(velocidad_inicial, {std::cos(m_angulo), -std::sin(m_angulo)}) / m_longitud;
+    if (std::abs(m_rapidez_angular) < rapidez_minima)
+    {
+        m_rapidez_angular = rapidez_minima * orientacion;
+    }
 }
 
-void Pendulo::avanzar(double gravedad, double dt)
+void pendulo::avanzar(double gravedad, double dt)
 {
-    rapidezAngular_ -= (gravedad / longitud_) * std::sin(angulo_) * dt;
-    angulo_ += rapidezAngular_ * dt;
+    m_rapidez_angular -= (gravedad / m_longitud) * std::sin(m_angulo) * dt;
+    m_angulo += m_rapidez_angular * dt;
 }
 
-Punto Pendulo::posicion() const
+punto pendulo::posicion() const
 {
-    return anclaje_ + Punto{std::sin(angulo_), std::cos(angulo_)} * longitud_;
+    return m_anclaje + punto{std::sin(m_angulo), std::cos(m_angulo)} * m_longitud;
 }
 
-Punto Pendulo::velocidad() const
+punto pendulo::velocidad() const
 {
-    return Punto{std::cos(angulo_), -std::sin(angulo_)} * (longitud_ * rapidezAngular_);
+    return punto{std::cos(m_angulo), -std::sin(m_angulo)} * (m_longitud * m_rapidez_angular);
 }
 
-Rescate::Rescate(ParametrosRescate parametros)
-    : Nivel({110, 410}), parametros_(parametros),
-      techos_{{0, 410, 440, 175}, {555, 385, 365, 200}, {1225, 420, 355, 165},
-              {1705, 391, 320, 194}, {2295, 402, 445, 183}},
-      anclajes_{{1054, 145}, {2161, 146}}
+punto pendulo::anclaje() const
 {
-    if (!(parametros_.gravedad > 0.0 && parametros_.rapidez > 0.0 &&
-          parametros_.impulsoNormal > 0.0 &&
-          parametros_.cuerdaMinima >= 1.0 && parametros_.cuerdaMaxima > parametros_.cuerdaMinima &&
-          parametros_.rapidezGancho > 0.0))
+    return m_anclaje;
+}
+
+double pendulo::longitud() const
+{
+    return m_longitud;
+}
+
+rescate::rescate(parametros_rescate parametros)
+    : nivel({110, 410}), m_parametros(parametros), m_techos{{0, 410, 440, 175},
+                                                            {555, 385, 365, 200},
+                                                            {1225, 420, 355, 165},
+                                                            {1705, 391, 320, 194},
+                                                            {2295, 402, 445, 183}},
+      m_anclajes{{1054, 145}, {2161, 146}}
+{
+    if (!(m_parametros.gravedad > 0.0 && m_parametros.rapidez > 0.0 && m_parametros.impulso_normal > 0.0 &&
+          m_parametros.cuerda_minima >= 1.0 && m_parametros.cuerda_maxima > m_parametros.cuerda_minima &&
+          m_parametros.rapidez_gancho > 0.0))
+    {
         throw std::invalid_argument("Parámetros de movimiento del rescate inválidos.");
-    civiles_.push_back(std::make_unique<Civil>(Punto{1362, 420}));
-    civiles_.push_back(std::make_unique<Civil>(Punto{2400, 402}));
-    recorrido_.push_back({0.0, batman_->posicion()});
+    }
+    m_civiles.push_back(std::make_unique<civil>(punto{1362, 420}));
+    m_civiles.push_back(std::make_unique<civil>(punto{2400, 402}));
+    m_recorrido.push_back({0.0, m_batman->posicion()});
 }
 
-std::optional<Punto> Rescate::anclajeDisponible() const
+const std::vector<rectangulo>& rescate::techos() const
 {
-    const Punto jugador = batman_->posicion();
-    for (const Punto punto : anclajes_) {
-        const double alcance = distancia(jugador, punto);
-        if (alcance >= parametros_.cuerdaMinima && alcance <= parametros_.cuerdaMaxima &&
-            jugador.y >= punto.y + 65.0 && jugador.y < 468.0 && std::abs(jugador.x - punto.x) < 225.0)
-            return punto;
+    return m_techos;
+}
+
+const std::vector<punto>& rescate::anclajes() const
+{
+    return m_anclajes;
+}
+
+const std::vector<std::unique_ptr<civil>>& rescate::civiles() const
+{
+    return m_civiles;
+}
+
+const std::optional<pendulo>& rescate::pendulo_activo() const
+{
+    return m_pendulo;
+}
+
+const rectangulo& rescate::salida() const
+{
+    return m_salida;
+}
+
+double rescate::restante() const
+{
+    return m_restante;
+}
+
+double rescate::ancho_mundo() const
+{
+    return m_ancho_mundo;
+}
+
+bool rescate::en_suelo() const
+{
+    return m_en_suelo;
+}
+
+std::optional<punto> rescate::anclaje_disponible() const
+{
+    const punto jugador = m_batman->posicion();
+    for (const punto punto_actual : m_anclajes)
+    {
+        const double alcance = distancia(jugador, punto_actual);
+        if (alcance >= m_parametros.cuerda_minima && alcance <= m_parametros.cuerda_maxima &&
+            jugador.y >= punto_actual.y + 65.0 && jugador.y < 468.0 &&
+            std::abs(jugador.x - punto_actual.x) < 225.0)
+        {
+            return punto_actual;
+        }
     }
     return std::nullopt;
 }
 
-void Rescate::aplicarGancho(int direccion, std::vector<Evento>& eventos)
+void rescate::aplicar_gancho(int direccion, std::vector<evento>& eventos)
 {
-    if (pendulo_) {
-        pendulo_.reset();
+    if (m_pendulo)
+    {
+        m_pendulo.reset();
         return;
     }
-    if (const auto anclaje = anclajeDisponible()) {
-        const int orientacion = direccion != 0 ? direccion
-            : (anclaje->x >= batman_->posicion().x ? 1 : -1);
-        if (enSuelo_) {
-            preparacionGancho_ = 0.24;
-            direccionGancho_ = orientacion;
-            batman_->trasladar(batman_->posicion(),
-                               {orientacion * parametros_.rapidez, -parametros_.impulsoNormal});
-            enSuelo_ = false;
+    const std::optional<punto> anclaje = anclaje_disponible();
+    if (anclaje)
+    {
+        int orientacion = direccion;
+        if (direccion == 0)
+        {
+            if (anclaje->x >= m_batman->posicion().x)
+            {
+                orientacion = 1;
+            }
+            else
+            {
+                orientacion = -1;
+            }
+        }
+        if (m_en_suelo)
+        {
+            m_preparacion_gancho = 0.24;
+            m_direccion_gancho = orientacion;
+            m_batman->trasladar(m_batman->posicion(),
+                                {orientacion * m_parametros.rapidez, -m_parametros.impulso_normal});
+            m_en_suelo = false;
             return;
         }
-        pendulo_.emplace(*anclaje, batman_->posicion(), batman_->velocidad(),
-                         parametros_.rapidezGancho, orientacion);
-        enSuelo_ = false;
-        eventos.push_back(Evento::gancho);
+        m_pendulo.emplace(*anclaje, m_batman->posicion(), m_batman->velocidad(), m_parametros.rapidez_gancho,
+                          orientacion);
+        m_en_suelo = false;
+        eventos.push_back(evento::gancho);
     }
 }
 
-bool Rescate::aterrizar(Punto anterior, Punto& siguiente, Punto& velocidad, const Rectangulo& solido)
+bool rescate::aterrizar(punto anterior, punto& siguiente, punto& velocidad, const rectangulo& solido)
 {
-    if (siguiente.x + radioTejado <= solido.x || siguiente.x - radioTejado >= solido.derecha())
+    if (siguiente.x + radio_tejado <= solido.x || siguiente.x - radio_tejado >= solido.derecha())
+    {
         return false;
-    if (anterior.y <= solido.y && siguiente.y >= solido.y && velocidad.y >= 0.0) {
+    }
+    if (anterior.y <= solido.y && siguiente.y >= solido.y && velocidad.y >= 0.0)
+    {
         siguiente.y = solido.y;
         velocidad.y = 0.0;
         return true;
     }
-    if (siguiente.y > solido.y + 0.01 && siguiente.y < solido.abajo()) {
-        if (anterior.x + radioTejado <= solido.x)
-            siguiente.x = solido.x - radioTejado;
-        else if (anterior.x - radioTejado >= solido.derecha())
-            siguiente.x = solido.derecha() + radioTejado;
+    if (siguiente.y > solido.y + 0.01 && siguiente.y < solido.abajo())
+    {
+        if (anterior.x + radio_tejado <= solido.x)
+        {
+            siguiente.x = solido.x - radio_tejado;
+        }
+        else if (anterior.x - radio_tejado >= solido.derecha())
+        {
+            siguiente.x = solido.derecha() + radio_tejado;
+        }
         else
+        {
             return false;
+        }
         velocidad.x = 0.0;
     }
     return false;
 }
 
-void Rescate::moverPendulo(double dt)
+void rescate::mover_pendulo(double dt)
 {
-    pendulo_->avanzar(parametros_.gravedad, dt);
-    const Punto origen = batman_->posicion();
-    Punto siguiente = pendulo_->posicion();
-    Punto velocidad = pendulo_->velocidad();
-    for (const auto& techo : techos_) {
+    m_pendulo->avanzar(m_parametros.gravedad, dt);
+    const punto origen = m_batman->posicion();
+    punto siguiente = m_pendulo->posicion();
+    punto velocidad = m_pendulo->velocidad();
+    for (const rectangulo& techo : m_techos)
+    {
         const double x = siguiente.x;
-        const bool sobreTecho = aterrizar(origen, siguiente, velocidad, techo);
-        if (sobreTecho || siguiente.x != x) {
-            pendulo_.reset();
-            enSuelo_ = sobreTecho;
+        const bool sobre_techo = aterrizar(origen, siguiente, velocidad, techo);
+        if (sobre_techo || siguiente.x != x)
+        {
+            m_pendulo.reset();
+            m_en_suelo = sobre_techo;
             break;
         }
     }
-    batman_->trasladar(siguiente, velocidad);
+    m_batman->trasladar(siguiente, velocidad);
 }
 
-void Rescate::mover(const Entrada& entrada, int direccion, double dt)
+void rescate::mover(const entrada& controles, int direccion, double dt)
 {
-    if (pendulo_) {
-        moverPendulo(dt);
+    if (m_pendulo)
+    {
+        mover_pendulo(dt);
         return;
     }
-    const Punto origen = batman_->posicion();
-    Punto velocidad = batman_->velocidad();
-    if (enSuelo_) {
-        velocidad.x = direccion * parametros_.rapidez;
+    const punto origen = m_batman->posicion();
+    punto velocidad = m_batman->velocidad();
+    if (m_en_suelo)
+    {
+        velocidad.x = direccion * m_parametros.rapidez;
         velocidad.y = 0.0;
-        if (entrada.saltar) {
-            velocidad.y = -parametros_.impulsoNormal;
-            enSuelo_ = false;
+        if (controles.saltar)
+        {
+            velocidad.y = -m_parametros.impulso_normal;
+            m_en_suelo = false;
         }
     }
-    if (!enSuelo_ && std::abs(velocidad.x) < 0.01 && direccion != 0)
-        velocidad.x = direccion * parametros_.rapidez;
+    if (!m_en_suelo && std::abs(velocidad.x) < 0.01 && direccion != 0)
+    {
+        velocidad.x = direccion * m_parametros.rapidez;
+    }
 
-    Punto siguiente{origen.x + velocidad.x * dt,
-                    origen.y + velocidad.y * dt + 0.5 * parametros_.gravedad * dt * dt};
-    velocidad.y += parametros_.gravedad * dt;
-    siguiente.x = std::clamp(siguiente.x, radioTejado, anchoMundo_ - radioTejado);
-    enSuelo_ = false;
-    for (const auto& techo : techos_) {
-        if (aterrizar(origen, siguiente, velocidad, techo)) {
-            enSuelo_ = true;
-            if (techo.x + 55 > control_.x)
-                control_ = {techo.x + 55, techo.y};
+    punto siguiente{origen.x + velocidad.x * dt,
+                    origen.y + velocidad.y * dt + 0.5 * m_parametros.gravedad * dt * dt};
+    velocidad.y += m_parametros.gravedad * dt;
+    siguiente.x = std::clamp(siguiente.x, radio_tejado, m_ancho_mundo - radio_tejado);
+    m_en_suelo = false;
+    for (const rectangulo& techo : m_techos)
+    {
+        if (aterrizar(origen, siguiente, velocidad, techo))
+        {
+            m_en_suelo = true;
+            if (techo.x + 55 > m_control.x)
+            {
+                m_control = {techo.x + 55, techo.y};
+            }
         }
     }
-    batman_->trasladar(siguiente, velocidad);
+    m_batman->trasladar(siguiente, velocidad);
 }
 
-void Rescate::rescatarCercano(std::vector<Evento>& eventos)
+void rescate::rescatar_cercano(std::vector<evento>& eventos)
 {
-    for (const auto& civil : civiles_) {
-        if (!civil->siguiendo() && !civil->aSalvo() && distancia(civil->posicion(), batman_->posicion()) < 56.0) {
-            civil->rescatar();
-            eventos.push_back(Evento::rescate);
+    for (const std::unique_ptr<civil>& civil_actual : m_civiles)
+    {
+        if (!civil_actual->siguiendo() && !civil_actual->a_salvo() &&
+            distancia(civil_actual->posicion(), m_batman->posicion()) < 56.0)
+        {
+            civil_actual->rescatar();
+            eventos.push_back(evento::rescate);
         }
     }
 }
 
-void Rescate::actualizarCiviles(double dt)
+void rescate::actualizar_civiles(double dt)
 {
-    const double tiempo = 180.0 - restante_;
-    recorrido_.push_back({tiempo, batman_->posicion()});
-    while (recorrido_.size() > 1 && recorrido_[1].tiempo < tiempo - 1.0)
-        recorrido_.pop_front();
+    const double tiempo = 180.0 - m_restante;
+    m_recorrido.push_back({tiempo, m_batman->posicion()});
+    while (m_recorrido.size() > 1 && m_recorrido[1].tiempo < tiempo - 1.0)
+    {
+        m_recorrido.pop_front();
+    }
 
-    for (std::size_t i = 0; i < civiles_.size(); ++i) {
-        auto& civil = *civiles_[i];
-        if (!civil.siguiendo())
+    for (std::size_t i = 0; i < m_civiles.size(); ++i)
+    {
+        civil& civil_actual = *m_civiles[i];
+        if (!civil_actual.siguiendo())
+        {
             continue;
-        const double retraso = 0.36 + 0.29 * i;
-        const auto muestra = std::lower_bound(recorrido_.begin(), recorrido_.end(), tiempo - retraso,
-            [](const Muestra& punto, double instante) { return punto.tiempo < instante; });
-        const Punto posicion = civil.posicion();
-        if (muestra != recorrido_.end()) {
-            const Punto siguiente = acercar(posicion, muestra->posicion, 565.0 * dt);
-            civil.trasladar(siguiente, (siguiente - posicion) * (1.0 / dt));
         }
-        if (salida_.contiene(civil.posicion()))
-            civil.llegarASalvo();
+        const double retraso = 0.36 + 0.29 * i;
+        const auto muestra_retrasada = std::lower_bound(m_recorrido.begin(), m_recorrido.end(), tiempo - retraso,
+                                                        [](const muestra& punto_actual, double instante)
+                                                        {
+                                                            return punto_actual.tiempo < instante;
+                                                        });
+        const punto posicion = civil_actual.posicion();
+        if (muestra_retrasada != m_recorrido.end())
+        {
+            const punto siguiente = acercar(posicion, muestra_retrasada->posicion, 565.0 * dt);
+            civil_actual.trasladar(siguiente, (siguiente - posicion) * (1.0 / dt));
+        }
+        if (m_salida.contiene(civil_actual.posicion()))
+        {
+            civil_actual.llegar_a_salvo();
+        }
     }
 }
 
-void Rescate::reaparecer()
+void rescate::reaparecer()
 {
-    pendulo_.reset();
-    preparacionGancho_ = 0.0;
-    enSuelo_ = true;
-    batman_->trasladar(control_);
-    recorrido_.clear();
-    for (const auto& civil : civiles_) {
-        if (civil->siguiendo())
-            civil->trasladar({control_.x - 21, control_.y});
+    m_pendulo.reset();
+    m_preparacion_gancho = 0.0;
+    m_en_suelo = true;
+    m_batman->trasladar(m_control);
+    m_recorrido.clear();
+    for (const std::unique_ptr<civil>& civil_actual : m_civiles)
+    {
+        if (civil_actual->siguiendo())
+        {
+            civil_actual->trasladar({m_control.x - 21, m_control.y});
+        }
     }
 }
 
-int Rescate::aSalvo() const
+int rescate::a_salvo() const
 {
-    return static_cast<int>(std::count_if(civiles_.begin(), civiles_.end(),
-        [](const auto& civil) { return civil->aSalvo(); }));
+    return static_cast<int>(std::count_if(m_civiles.begin(), m_civiles.end(),
+                                          [](const auto& civil_actual)
+                                          {
+                                              return civil_actual->a_salvo();
+                                          }));
 }
 
-void Rescate::actualizar(const Entrada& entrada, double dt, std::vector<Evento>& eventos)
+void rescate::actualizar(const entrada& controles, double dt, std::vector<evento>& eventos)
 {
-    if (resultado_ != Resultado::enCurso)
+    if (m_resultado != resultado::en_curso)
+    {
         return;
-    restante_ = std::max(0.0, restante_ - dt);
-    if (restante_ == 0.0) {
-        resultado_ = Resultado::derrota;
+    }
+    m_restante = std::max(0.0, m_restante - dt);
+    if (m_restante == 0.0)
+    {
+        m_resultado = resultado::derrota;
         return;
     }
-    batman_->actualizarHabilidades(dt);
-    const int direccion = entrada.derecha - entrada.izquierda;
-    if (entrada.gancho && preparacionGancho_ == 0.0)
-        aplicarGancho(direccion, eventos);
-    mover(entrada, direccion, dt);
-    if (preparacionGancho_ > 0.0) {
-        preparacionGancho_ = std::max(0.0, preparacionGancho_ - dt);
-        if (preparacionGancho_ == 0.0 && !enSuelo_)
-            aplicarGancho(direccionGancho_, eventos);
+    m_batman->actualizar_habilidades(dt);
+    const int direccion = controles.derecha - controles.izquierda;
+    if (controles.gancho && m_preparacion_gancho == 0.0)
+    {
+        aplicar_gancho(direccion, eventos);
     }
-    if (batman_->posicion().y > 620.0) {
-        eventos.push_back(Evento::alerta);
+    mover(controles, direccion, dt);
+    if (m_preparacion_gancho > 0.0)
+    {
+        m_preparacion_gancho = std::max(0.0, m_preparacion_gancho - dt);
+        if (m_preparacion_gancho == 0.0 && !m_en_suelo)
+        {
+            aplicar_gancho(m_direccion_gancho, eventos);
+        }
+    }
+    if (m_batman->posicion().y > 620.0)
+    {
+        eventos.push_back(evento::alerta);
         reaparecer();
     }
-    if (entrada.accion)
-        rescatarCercano(eventos);
-    actualizarCiviles(dt);
-    if (aSalvo() == static_cast<int>(civiles_.size()) && salida_.contiene(batman_->posicion()))
-        resultado_ = Resultado::victoria;
+    if (controles.accion)
+    {
+        rescatar_cercano(eventos);
+    }
+    actualizar_civiles(dt);
+    if (a_salvo() == static_cast<int>(m_civiles.size()) && m_salida.contiene(m_batman->posicion()))
+    {
+        m_resultado = resultado::victoria;
+    }
 }

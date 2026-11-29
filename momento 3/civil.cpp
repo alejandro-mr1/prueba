@@ -1,12 +1,26 @@
 #include "civil.h"
 
-void Civil::rescatar()
+civil::civil(punto posicion) : personaje(posicion)
 {
-    siguiendo_ = true;
 }
 
-void Civil::llegarASalvo()
+bool civil::siguiendo() const
 {
-    siguiendo_ = false;
-    aSalvo_ = true;
+    return m_siguiendo;
+}
+
+bool civil::a_salvo() const
+{
+    return m_a_salvo;
+}
+
+void civil::rescatar()
+{
+    m_siguiendo = true;
+}
+
+void civil::llegar_a_salvo()
+{
+    m_siguiendo = false;
+    m_a_salvo = true;
 }

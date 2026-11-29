@@ -1,4 +1,5 @@
-#pragma once
+#ifndef NIVELES_H
+#define NIVELES_H
 
 #include "batman.h"
 #include "civil.h"
@@ -10,7 +11,8 @@
 #include <optional>
 #include <vector>
 
-struct Entrada {
+struct entrada
+{
     bool izquierda = false;
     bool derecha = false;
     bool arriba = false;
@@ -22,144 +24,165 @@ struct Entrada {
     bool gancho = false;
 };
 
-enum class Evento { evidencia, alerta, rescate, gancho };
-enum class Resultado { enCurso, victoria, derrota };
-
-class Nivel {
-public:
-    virtual ~Nivel() = default;
-    virtual void actualizar(const Entrada& entrada, double dt, std::vector<Evento>& eventos) = 0;
-    const Batman& batman() const { return *batman_; }
-    Resultado resultado() const { return resultado_; }
-
-protected:
-    explicit Nivel(Punto inicio) : batman_(std::make_unique<Batman>(inicio)) {}
-    std::unique_ptr<Batman> batman_;
-    Resultado resultado_ = Resultado::enCurso;
+enum class evento
+{
+    evidencia,
+    alerta,
+    rescate,
+    gancho
+};
+enum class resultado
+{
+    en_curso,
+    victoria,
+    derrota
 };
 
-struct Reflector {
-    Punto origen;
+class nivel
+{
+public:
+    virtual ~nivel();
+    virtual void actualizar(const entrada& controles, double dt, std::vector<evento>& eventos) = 0;
+    const batman& batman_jugador() const;
+    resultado resultado_actual() const;
+
+protected:
+    explicit nivel(punto inicio);
+    std::unique_ptr<batman> m_batman;
+    resultado m_resultado = resultado::en_curso;
+};
+
+struct reflector
+{
+    punto origen;
     double central;
     double amplitud;
     double frecuencia;
     double fase;
     double alcance;
-    double semiApertura;
+    double semi_apertura;
 
-    double angulo(double tiempo, double factorRapidez) const;
+    double angulo(double tiempo, double factor_rapidez) const;
 };
 
-struct Evidencia {
-    Punto posicion;
+struct evidencia
+{
+    punto posicion;
     const char* nombre;
     bool recogida = false;
 };
 
-class Infiltracion final : public Nivel {
+class infiltracion final : public nivel
+{
 public:
-    Infiltracion();
-    void actualizar(const Entrada& entrada, double dt, std::vector<Evento>& eventos) override;
+    infiltracion();
+    void actualizar(const entrada& controles, double dt, std::vector<evento>& eventos) override;
 
-    const std::vector<Rectangulo>& paredes() const { return paredes_; }
-    const std::vector<std::unique_ptr<Guardia>>& guardias() const { return guardias_; }
-    const std::vector<Reflector>& reflectores() const { return reflectores_; }
-    const std::vector<Evidencia>& evidencias() const { return evidencias_; }
-    const PerfilDificultad& perfil() const { return perfil_; }
-    const Rectangulo& salida() const { return salida_; }
-    double tiempo() const { return tiempo_; }
-    double alerta() const { return alerta_; }
-    double proteccion() const { return proteccion_; }
-    const char* aviso() const { return aviso_; }
+    const std::vector<rectangulo>& paredes() const;
+    const std::vector<std::unique_ptr<guardia>>& guardias() const;
+    const std::vector<reflector>& reflectores() const;
+    const std::vector<evidencia>& evidencias() const;
+    const perfil_dificultad& perfil() const;
+    const rectangulo& salida() const;
+    double tiempo() const;
+    double alerta() const;
+    double proteccion() const;
+    const char* aviso() const;
 
 private:
-    bool posicionLibre(Punto posicion) const;
-    void mover(const Entrada& entrada, double dt);
-    void interactuar(std::vector<Evento>& eventos);
-    void actualizarVigilancia(double ruido, double dt, std::vector<Evento>& eventos);
-    void registrarDeteccion(std::vector<Evento>& eventos);
+    bool posicion_libre(punto posicion) const;
+    void mover(const entrada& controles, double dt);
+    void interactuar(std::vector<evento>& eventos);
+    void actualizar_vigilancia(double ruido, double dt, std::vector<evento>& eventos);
+    void registrar_deteccion(std::vector<evento>& eventos);
 
-    static constexpr Punto inicio_{741, 484};
-    Rectangulo salida_{469, 47, 76, 59};
-    PerfilDificultad perfil_;
-    std::vector<Rectangulo> paredes_;
-    std::vector<std::unique_ptr<Guardia>> guardias_;
-    std::vector<Reflector> reflectores_;
-    std::vector<Evidencia> evidencias_;
-    double tiempo_ = 0.0;
-    double exposicion_ = 0.0;
-    double alerta_ = 0.0;
-    double proteccion_ = 0.0;
-    double tiempoAviso_ = 0.0;
-    const char* aviso_ = nullptr;
+    static constexpr punto m_inicio{741, 484};
+    rectangulo m_salida{469, 47, 76, 59};
+    perfil_dificultad m_perfil;
+    std::vector<rectangulo> m_paredes;
+    std::vector<std::unique_ptr<guardia>> m_guardias;
+    std::vector<reflector> m_reflectores;
+    std::vector<evidencia> m_evidencias;
+    double m_tiempo = 0.0;
+    double m_exposicion = 0.0;
+    double m_alerta = 0.0;
+    double m_proteccion = 0.0;
+    double m_tiempo_aviso = 0.0;
+    const char* m_aviso = nullptr;
 };
 
-struct ParametrosRescate {
+struct parametros_rescate
+{
     double gravedad = 790.0;
     double rapidez = 238.0;
-    double impulsoNormal = 318.0;
-    double cuerdaMinima = 170.0;
-    double cuerdaMaxima = 330.0;
-    double rapidezGancho = 1.35;
+    double impulso_normal = 318.0;
+    double cuerda_minima = 170.0;
+    double cuerda_maxima = 330.0;
+    double rapidez_gancho = 1.35;
 };
 
-class Pendulo {
+class pendulo
+{
 public:
-    Pendulo(Punto anclaje, Punto posicion, Punto velocidad, double rapidezMinima, int orientacion);
+    pendulo(punto anclaje, punto posicion, punto velocidad, double rapidez_minima, int orientacion);
     void avanzar(double gravedad, double dt);
-    Punto posicion() const;
-    Punto velocidad() const;
-    Punto anclaje() const { return anclaje_; }
-    double longitud() const { return longitud_; }
+    punto posicion() const;
+    punto velocidad() const;
+    punto anclaje() const;
+    double longitud() const;
 
 private:
-    Punto anclaje_;
-    double longitud_;
-    double angulo_;
-    double rapidezAngular_;
+    punto m_anclaje;
+    double m_longitud;
+    double m_angulo;
+    double m_rapidez_angular;
 };
 
-class Rescate final : public Nivel {
+class rescate final : public nivel
+{
 public:
-    explicit Rescate(ParametrosRescate parametros = {});
-    void actualizar(const Entrada& entrada, double dt, std::vector<Evento>& eventos) override;
+    explicit rescate(parametros_rescate parametros = {});
+    void actualizar(const entrada& controles, double dt, std::vector<evento>& eventos) override;
 
-    const std::vector<Rectangulo>& techos() const { return techos_; }
-    const std::vector<Punto>& anclajes() const { return anclajes_; }
-    const std::vector<std::unique_ptr<Civil>>& civiles() const { return civiles_; }
-    const std::optional<Pendulo>& pendulo() const { return pendulo_; }
-    std::optional<Punto> anclajeDisponible() const;
-    const Rectangulo& salida() const { return salida_; }
-    double restante() const { return restante_; }
-    double anchoMundo() const { return anchoMundo_; }
-    bool enSuelo() const { return enSuelo_; }
-    int aSalvo() const;
+    const std::vector<rectangulo>& techos() const;
+    const std::vector<punto>& anclajes() const;
+    const std::vector<std::unique_ptr<civil>>& civiles() const;
+    const std::optional<pendulo>& pendulo_activo() const;
+    std::optional<punto> anclaje_disponible() const;
+    const rectangulo& salida() const;
+    double restante() const;
+    double ancho_mundo() const;
+    bool en_suelo() const;
+    int a_salvo() const;
 
 private:
-    struct Muestra {
+    struct muestra
+    {
         double tiempo;
-        Punto posicion;
+        punto posicion;
     };
 
-    void aplicarGancho(int direccion, std::vector<Evento>& eventos);
-    void mover(const Entrada& entrada, int direccion, double dt);
-    void moverPendulo(double dt);
-    bool aterrizar(Punto anterior, Punto& siguiente, Punto& velocidad, const Rectangulo& solido);
-    void rescatarCercano(std::vector<Evento>& eventos);
-    void actualizarCiviles(double dt);
+    void aplicar_gancho(int direccion, std::vector<evento>& eventos);
+    void mover(const entrada& controles, int direccion, double dt);
+    void mover_pendulo(double dt);
+    bool aterrizar(punto anterior, punto& siguiente, punto& velocidad, const rectangulo& solido);
+    void rescatar_cercano(std::vector<evento>& eventos);
+    void actualizar_civiles(double dt);
     void reaparecer();
 
-    ParametrosRescate parametros_;
-    std::vector<Rectangulo> techos_;
-    std::vector<Punto> anclajes_;
-    std::vector<std::unique_ptr<Civil>> civiles_;
-    std::optional<Pendulo> pendulo_;
-    std::deque<Muestra> recorrido_;
-    Rectangulo salida_{2590, 328, 130, 76};
-    Punto control_{110, 410};
-    double restante_ = 180.0;
-    double preparacionGancho_ = 0.0;
-    int direccionGancho_ = 1;
-    double anchoMundo_ = 2740.0;
-    bool enSuelo_ = true;
+    parametros_rescate m_parametros;
+    std::vector<rectangulo> m_techos;
+    std::vector<punto> m_anclajes;
+    std::vector<std::unique_ptr<civil>> m_civiles;
+    std::optional<pendulo> m_pendulo;
+    std::deque<muestra> m_recorrido;
+    rectangulo m_salida{2590, 328, 130, 76};
+    punto m_control{110, 410};
+    double m_restante = 180.0;
+    double m_preparacion_gancho = 0.0;
+    int m_direccion_gancho = 1;
+    double m_ancho_mundo = 2740.0;
+    bool m_en_suelo = true;
 };
+
+#endif

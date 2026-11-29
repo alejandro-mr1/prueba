@@ -1,12 +1,18 @@
 #include "razonamiento.h"
 
-Conducta Razonamiento::decidir(bool ve, bool oye, bool hayObjetivo, bool quedaBusqueda) const
+conducta razonamiento::decidir(bool ve, bool oye, bool hay_objetivo, bool queda_busqueda) const
 {
     if (ve)
-        return Conducta::perseguir;
+    {
+        return conducta::perseguir;
+    }
     if (oye)
-        return Conducta::investigar;
-    if (hayObjetivo || quedaBusqueda)
-        return Conducta::buscar;
-    return Conducta::patrullar;
+    {
+        return conducta::investigar;
+    }
+    if (hay_objetivo || queda_busqueda)
+    {
+        return conducta::buscar;
+    }
+    return conducta::patrullar;
 }

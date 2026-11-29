@@ -2,10 +2,40 @@
 
 #include <cmath>
 
-void Personaje::trasladar(Punto posicion, Punto velocidad)
+personaje::personaje(punto posicion) : m_posicion(posicion)
 {
-    posicion_ = posicion;
-    velocidad_ = velocidad;
+}
+
+personaje::~personaje() = default;
+
+punto personaje::posicion() const
+{
+    return m_posicion;
+}
+
+punto personaje::velocidad() const
+{
+    return m_velocidad;
+}
+
+int personaje::orientacion() const
+{
+    return m_orientacion;
+}
+
+void personaje::trasladar(punto posicion, punto velocidad)
+{
+    m_posicion = posicion;
+    m_velocidad = velocidad;
     if (std::abs(velocidad.x) > 0.01)
-        orientacion_ = velocidad.x < 0.0 ? -1 : 1;
+    {
+        if (velocidad.x < 0.0)
+        {
+            m_orientacion = -1;
+        }
+        else
+        {
+            m_orientacion = 1;
+        }
+    }
 }

@@ -4,108 +4,148 @@
 #include <array>
 #include <limits>
 
-namespace {
+namespace
+{
 constexpr int celda = 16;
-constexpr int columnas = static_cast<int>(anchoVista) / celda;
-constexpr int filas = static_cast<int>(altoVista) / celda;
-constexpr int totalCeldas = columnas * filas;
-constexpr double radioGuardia = 9.0;
+constexpr int columnas = static_cast<int>(ancho_vista) / celda;
+constexpr int filas = static_cast<int>(alto_vista) / celda;
+constexpr int total_celdas = columnas * filas;
+constexpr double radio_guardia = 9.0;
 
-Punto centro(int indice)
+punto centro(int indice)
 {
     return {static_cast<double>(indice % columnas * celda + celda / 2),
             static_cast<double>(indice / columnas * celda + celda / 2)};
 }
 
-int celdaCercana(Punto p, const std::array<bool, totalCeldas>& bloqueada)
+int celda_cercana(punto p, const std::array<bool, total_celdas>& bloqueada)
 {
     double menor = std::numeric_limits<double>::infinity();
     int resultado = -1;
-    for (int i = 0; i < totalCeldas; ++i) {
+    for (int i = 0; i < total_celdas; ++i)
+    {
         if (bloqueada[i])
+        {
             continue;
-        const Punto delta = centro(i) - p;
-        const double distanciaCuadrada = producto(delta, delta);
-        if (distanciaCuadrada < menor) {
-            menor = distanciaCuadrada;
+        }
+        const punto delta = centro(i) - p;
+        const double distancia_cuadrada = producto(delta, delta);
+        if (distancia_cuadrada < menor)
+        {
+            menor = distancia_cuadrada;
             resultado = i;
         }
     }
     return resultado;
 }
 
-std::vector<Punto> buscarRuta(Punto origen, Punto destino, const std::vector<Rectangulo>& paredes)
+std::vector<punto> buscar_ruta(punto origen, punto destino, const std::vector<rectangulo>& paredes)
 {
-    std::array<bool, totalCeldas> bloqueada{};
-    for (int i = 0; i < totalCeldas; ++i) {
-        bloqueada[i] = std::any_of(paredes.begin(), paredes.end(), [&](const Rectangulo& pared) {
-            return pared.ampliado(radioGuardia).contiene(centro(i));
-        });
+    // el radio del guardia deja un margen de paso junto a las paredes.
+    std::array<bool, total_celdas> bloqueada{};
+    for (int i = 0; i < total_celdas; ++i)
+    {
+        bloqueada[i] = std::any_of(paredes.begin(), paredes.end(),
+                                   [&](const rectangulo& pared)
+                                   {
+                                       return pared.ampliado(radio_guardia).contiene(centro(i));
+                                   });
     }
-    const int inicio = celdaCercana(origen, bloqueada);
-    const int final = celdaCercana(destino, bloqueada);
+    const int inicio = celda_cercana(origen, bloqueada);
+    const int final = celda_cercana(destino, bloqueada);
     if (inicio < 0 || final < 0)
+    {
         return {};
+    }
 
-    std::array<int, totalCeldas> previo;
+    std::array<int, total_celdas> previo;
     previo.fill(-1);
-    std::array<int, totalCeldas> cola{};
+    std::array<int, total_celdas> cola{};
     int cabeza = 0;
     int fin = 0;
     previo[inicio] = inicio;
-    cola[fin++] = inicio;
-    while (cabeza < fin && previo[final] == -1) {
-        const int actual = cola[cabeza++];
+    cola[fin] = inicio;
+    ++fin;
+    while (cabeza < fin && previo[final] == -1)
+    {
+        const int actual = cola[cabeza];
+        ++cabeza;
         const int x = actual % columnas;
         const int y = actual / columnas;
-        const std::array<int, 4> vecinos{{x > 0 ? actual - 1 : -1,
-            x + 1 < columnas ? actual + 1 : -1, y > 0 ? actual - columnas : -1,
-            y + 1 < filas ? actual + columnas : -1}};
-        for (const int vecino : vecinos) {
+        std::array<int, 4> vecinos{{-1, -1, -1, -1}};
+        if (x > 0)
+        {
+            vecinos[0] = actual - 1;
+        }
+        if (x + 1 < columnas)
+        {
+            vecinos[1] = actual + 1;
+        }
+        if (y > 0)
+        {
+            vecinos[2] = actual - columnas;
+        }
+        if (y + 1 < filas)
+        {
+            vecinos[3] = actual + columnas;
+        }
+        for (const int vecino : vecinos)
+        {
             if (vecino < 0 || bloqueada[vecino] || previo[vecino] != -1 ||
-                !lineaLibre(centro(actual), centro(vecino), paredes, radioGuardia))
+                !linea_libre(centro(actual), centro(vecino), paredes, radio_guardia))
+            {
                 continue;
+            }
             previo[vecino] = actual;
-            cola[fin++] = vecino;
+            cola[fin] = vecino;
+            ++fin;
         }
     }
     if (previo[final] == -1)
+    {
         return {};
+    }
 
-    std::vector<Punto> ruta;
+    std::vector<punto> ruta;
     for (int actual = final; actual != inicio; actual = previo[actual])
+    {
         ruta.push_back(centro(actual));
+    }
     ruta.push_back(centro(inicio));
     std::reverse(ruta.begin(), ruta.end());
     return ruta;
 }
 }
 
-Punto Accion::avanzar(Punto desde, Punto hacia, double rapidez, double dt,
-                      const std::vector<Rectangulo>& paredes)
+punto accion::avanzar(punto desde, punto hacia, double rapidez, double dt, const std::vector<rectangulo>& paredes)
 {
-    espera_ -= dt;
-    if (lineaLibre(desde, hacia, paredes, radioGuardia)) {
+    m_espera -= dt;
+    if (linea_libre(desde, hacia, paredes, radio_guardia))
+    {
         reiniciar();
         return acercar(desde, hacia, rapidez * dt);
     }
-    if (espera_ <= 0.0 || distancia(destino_, hacia) > 36.0) {
-        ruta_ = buscarRuta(desde, hacia, paredes);
-        destino_ = hacia;
-        siguiente_ = 0;
-        espera_ = 0.45;
+    if (m_espera <= 0.0 || distancia(m_destino, hacia) > 36.0)
+    {
+        m_ruta = buscar_ruta(desde, hacia, paredes);
+        m_destino = hacia;
+        m_siguiente = 0;
+        m_espera = 0.45;
     }
-    if (siguiente_ >= ruta_.size())
+    if (m_siguiente >= m_ruta.size())
+    {
         return desde;
-    while (siguiente_ + 1 < ruta_.size() &&
-           lineaLibre(desde, ruta_[siguiente_ + 1], paredes, radioGuardia))
-        ++siguiente_;
-    return acercar(desde, ruta_[siguiente_], rapidez * dt);
+    }
+    while (m_siguiente + 1 < m_ruta.size() && linea_libre(desde, m_ruta[m_siguiente + 1], paredes, radio_guardia))
+    {
+        ++m_siguiente;
+    }
+    return acercar(desde, m_ruta[m_siguiente], rapidez * dt);
 }
 
-void Accion::reiniciar()
+void accion::reiniciar()
 {
-    ruta_.clear();
-    siguiente_ = 0;
-    espera_ = 0.0;
+    m_ruta.clear();
+    m_siguiente = 0;
+    m_espera = 0.0;
 }

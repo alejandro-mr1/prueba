@@ -4,40 +4,40 @@ digraph Resumen {
   node [shape=box, style="filled,rounded", fontname="DejaVu Sans", fontsize=11,
         color="#546579", fillcolor="#f3f8f6", margin="0.13,0.08"];
   edge [fontname="DejaVu Sans", fontsize=9, color="#52677c", arrowsize=0.85];
-  Ventana [label="Ventana\nQt Widgets", fillcolor="#e8f1fa"];
-  Vista [label="Vista\nQPainter", fillcolor="#e8f1fa"];
-  Audio [label="Audio\nQSoundEffect", fillcolor="#e8f1fa"];
-  Partida [label="Partida\nFlujo y nivel activo"];
-  Nivel [label="«abstracta» Nivel"];
-  Infiltracion [label="Infiltración\nEvidencias y reflectores"];
-  Rescate [label="Rescate\nTechos, salto y balanceo"];
-  Personaje [label="Personaje\nPosición y velocidad"];
-  Guardia [label="Guardia\nAgente con memoria"];
-  Civil; Batman; Pendulo [label="Péndulo"]; Reflector;
-  Percepcion [label="Percepción"]; Razonamiento; Accion [label="Acción"]; Aprendizaje;
+  ventana [label="ventana\nQt Widgets", fillcolor="#e8f1fa"];
+  vista [label="vista\nQPainter", fillcolor="#e8f1fa"];
+  audio [label="audio\nQSoundEffect", fillcolor="#e8f1fa"];
+  partida [label="partida\nFlujo y nivel activo"];
+  nivel [label="«abstracta» nivel"];
+  infiltracion [label="infiltracion\nEvidencias y reflectores"];
+  rescate [label="rescate\nTechos, salto y balanceo"];
+  personaje [label="personaje\nPosición y velocidad"];
+  guardia [label="guardia\nAgente con memoria"];
+  civil; batman; pendulo [label="pendulo"]; reflector;
+  percepcion [label="percepcion"]; razonamiento; accion [label="accion"]; aprendizaje;
 
-  {rank=same; Vista; Ventana; Audio;}
-  Ventana -> Vista [dir=back, arrowtail=diamond];
-  Ventana -> Audio [dir=back, arrowtail=diamond];
-  Ventana -> Partida [dir=back, arrowtail=diamond];
-  Vista -> Partida [arrowhead=vee, style=dashed];
-  Partida -> Nivel [dir=back, arrowtail=diamond];
-  Nivel -> Infiltracion [style=invis];
-  Nivel -> Rescate [style=invis];
-  Infiltracion -> Nivel [arrowhead=empty, constraint=false];
-  Rescate -> Nivel [arrowhead=empty, constraint=false];
-  Nivel -> Batman [dir=back, arrowtail=diamond];
-  Infiltracion -> Guardia [dir=back, arrowtail=diamond];
-  Infiltracion -> Reflector [dir=back, arrowtail=diamond];
-  Rescate -> Civil [dir=back, arrowtail=diamond];
-  Rescate -> Pendulo [dir=back, arrowtail=diamond];
-  {rank=same; Infiltracion; Rescate; Personaje;}
-  {rank=same; Guardia; Batman; Civil;}
-  Guardia -> Personaje [arrowhead=empty, constraint=false];
-  Batman -> Personaje [arrowhead=empty, constraint=false];
-  Civil -> Personaje [arrowhead=empty, constraint=false];
-  Guardia -> Percepcion [dir=back, arrowtail=diamond];
-  Guardia -> Razonamiento [dir=back, arrowtail=diamond];
-  Guardia -> Accion [dir=back, arrowtail=diamond];
-  Guardia -> Aprendizaje [dir=back, arrowtail=diamond];
+  {rank=same; vista; ventana; audio;}
+  ventana -> vista [dir=back, arrowtail=diamond];
+  ventana -> audio [dir=back, arrowtail=diamond];
+  ventana -> partida [dir=back, arrowtail=diamond];
+  vista -> partida [arrowhead=vee, style=dashed];
+  partida -> nivel [dir=back, arrowtail=diamond];
+  nivel -> infiltracion [style=invis];
+  nivel -> rescate [style=invis];
+  infiltracion -> nivel [arrowhead=empty, constraint=false];
+  rescate -> nivel [arrowhead=empty, constraint=false];
+  nivel -> batman [dir=back, arrowtail=diamond];
+  infiltracion -> guardia [dir=back, arrowtail=diamond];
+  infiltracion -> reflector [dir=back, arrowtail=diamond];
+  rescate -> civil [dir=back, arrowtail=diamond];
+  rescate -> pendulo [dir=back, arrowtail=diamond];
+  {rank=same; infiltracion; rescate; personaje;}
+  {rank=same; guardia; batman; civil;}
+  guardia -> personaje [arrowhead=empty, constraint=false];
+  batman -> personaje [arrowhead=empty, constraint=false];
+  civil -> personaje [arrowhead=empty, constraint=false];
+  guardia -> percepcion [dir=back, arrowtail=diamond];
+  guardia -> razonamiento [dir=back, arrowtail=diamond];
+  guardia -> accion [dir=back, arrowtail=diamond];
+  guardia -> aprendizaje [dir=back, arrowtail=diamond];
 }

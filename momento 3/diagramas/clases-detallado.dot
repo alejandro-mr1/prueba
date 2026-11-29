@@ -10,55 +10,55 @@ digraph Clases {
     style=rounded; color="#7c9bbc";
     QWidget [label="«Qt» QWidget", fillcolor="#e8f1fa"];
     QSoundEffect [label="«Qt» QSoundEffect", fillcolor="#e8f1fa"];
-    Ventana [label="{Ventana|- partida_ : Partida\l- audio_ : Audio\l- vista_ : Vista*\l- pulso_ : QTimer\l- reloj_ : QElapsedTimer\l|+ Ventana()\l# keyPressEvent()\l# keyReleaseEvent()\l- sincronizarPantalla()\l- actualizar()\l}"];
-    Vista [label="{Vista|- partida_ : const Partida&\l- recursos gráficos : QPixmap\l|# paintEvent()\l- pintarInfiltracion()\l- pintarRescate()\l}"];
-    Audio [label="{Audio|- ambiente_, evidencia_, alerta_, rescate_, gancho_ : QSoundEffect\l|+ ambiente(activo)\l+ reproducir(evento)\l}"];
-    Ventana -> QWidget [arrowhead=empty];
-    Vista -> QWidget [arrowhead=empty];
-    Ventana -> Vista [dir=back, arrowtail=diamond, label="hija Qt"];
-    Ventana -> Audio [dir=back, arrowtail=diamond];
-    Audio -> QSoundEffect [dir=back, arrowtail=diamond, label="5"];
+    ventana [label="{ventana|- m_partida : partida\l- m_audio : audio\l- m_vista : vista*\l- m_pulso : QTimer\l- m_reloj : QElapsedTimer\l|+ ventana()\l# keyPressEvent()\l# keyReleaseEvent()\l- sincronizar_pantalla()\l- actualizar()\l}"];
+    vista [label="{vista|- m_partida : const partida&\l- recursos gráficos : QPixmap\l|# paintEvent()\l- pintar_infiltracion()\l- pintar_rescate()\l}"];
+    audio [label="{audio|- m_ambiente, m_evidencia, m_alerta, m_rescate, m_gancho : QSoundEffect\l|+ ambiente(activo)\l+ reproducir(evento_actual)\l}"];
+    ventana -> QWidget [arrowhead=empty];
+    vista -> QWidget [arrowhead=empty];
+    ventana -> vista [dir=back, arrowtail=diamond, label="hija Qt"];
+    ventana -> audio [dir=back, arrowtail=diamond];
+    audio -> QSoundEffect [dir=back, arrowtail=diamond, label="5"];
   }
 
   subgraph cluster_logica {
     label="Lógica de juego · C++17";
     style=rounded; color="#699887";
-    Partida [label="{Partida|- nivel_ : unique_ptr de Nivel\l- pantalla_ : Pantalla\l|+ iniciar()\l+ continuarMision()\l+ reiniciarNivel()\l+ volverAlMenu()\l+ actualizar(entrada, dt, eventos)\l}"];
-    Nivel [label="{«abstracta» Nivel|# batman_ : unique_ptr de Batman\l# resultado_ : Resultado\l|+ actualizar(entrada, dt, eventos) = 0\l+ batman() : const Batman&\l+ resultado() : Resultado\l}"];
-    Infiltracion [label="{Infiltracion|- perfil_ : PerfilDificultad\l- paredes_ : vector de Rectangulo\l- guardias_ : vector de unique_ptr\l- reflectores_ : vector de Reflector\l- evidencias_ : vector de Evidencia\l|+ actualizar(entrada, dt, eventos)\l- interactuar(eventos)\l- actualizarVigilancia(ruido, dt, eventos)\l}"];
-    Rescate [label="{Rescate|- parametros_ : ParametrosRescate\l- techos_ : vector de Rectangulo\l- civiles_ : vector de unique_ptr\l- pendulo_ : optional de Pendulo\l- recorrido_ : deque de Muestra\l|+ actualizar(entrada, dt, eventos)\l+ anclajeDisponible()\l- aplicarGancho(direccion, eventos)\l- actualizarCiviles(dt)\l}"];
-    Personaje [label="{Personaje|- posicion_, velocidad_ : Punto\l- orientacion_ : int\l|+ trasladar(posicion, velocidad)\l+ posicion(), velocidad(), orientacion()\l+ destructor virtual\l}"];
-    Batman [label="{Batman|- detective_, esperaDetective_ : double\l- evidencias_, detecciones_ : int\l|+ activarDetective()\l+ actualizarHabilidades(dt)\l+ recogerEvidencia()\l+ registrarDeteccion()\l}"];
-    Civil [label="{Civil|- siguiendo_, aSalvo_ : bool\l|+ rescatar()\l+ llegarASalvo()\l}"];
-    Guardia [label="{Guardia|- conducta_ : Conducta\l- patrulla_ : vector de Punto\l- objetivo_ : optional de Punto\l|+ actualizar(batman, ruido, dt, perfil, paredes)\l+ reiniciarPatrulla()\l}"];
-    Percepcion [label="{Percepcion|+ ver(origen, objetivo, angulo, perfil, paredes)\l+ oir(origen, ruido, intensidad, perfil)\l}"];
-    Razonamiento [label="{Razonamiento|+ decidir(ve, oye, hayObjetivo, quedaBusqueda)\l}"];
-    Accion [label="{Accion|- ruta_ : vector de Punto\l|+ avanzar(desde, hacia, rapidez, dt, paredes)\l+ reiniciar()\l}"];
-    Aprendizaje [label="{Aprendizaje|- encuentros_ : array de 3 int\l|+ registrar(posicion)\l+ zonaPrioritaria()\l}"];
-    Pendulo [label="{Pendulo|- anclaje_ : Punto\l- longitud_, angulo_, rapidezAngular_ : double\l|+ avanzar(gravedad, dt)\l+ posicion(), velocidad(), anclaje()\l}"];
-    Reflector [label="{Reflector|+ origen : Punto\l+ central, amplitud, frecuencia, fase : double\l+ alcance, semiApertura : double\l|+ angulo(tiempo, factorRapidez)\l}"];
+    partida [label="{partida|- m_nivel : unique_ptr de nivel\l- m_pantalla : pantalla\l|+ iniciar()\l+ continuar_mision()\l+ reiniciar_nivel()\l+ volver_al_menu()\l+ actualizar(controles, dt, eventos)\l}"];
+    nivel [label="{«abstracta» nivel|# m_batman : unique_ptr de batman\l# m_resultado : resultado\l|+ actualizar(controles, dt, eventos) = 0\l+ batman_jugador() : const batman&\l+ resultado_actual() : resultado\l}"];
+    infiltracion [label="{infiltracion|- m_perfil : perfil_dificultad\l- m_paredes : vector de rectangulo\l- m_guardias : vector de unique_ptr\l- m_reflectores : vector de reflector\l- m_evidencias : vector de evidencia\l|+ actualizar(controles, dt, eventos)\l- interactuar(eventos)\l- actualizar_vigilancia(ruido, dt, eventos)\l}"];
+    rescate [label="{rescate|- m_parametros : parametros_rescate\l- m_techos : vector de rectangulo\l- m_civiles : vector de unique_ptr\l- m_pendulo : optional de pendulo\l- m_recorrido : deque de muestra\l|+ actualizar(controles, dt, eventos)\l+ anclaje_disponible()\l- aplicar_gancho(direccion, eventos)\l- actualizar_civiles(dt)\l}"];
+    personaje [label="{personaje|- m_posicion, m_velocidad : punto\l- m_orientacion : int\l|+ trasladar(posicion, velocidad)\l+ posicion(), velocidad(), orientacion()\l+ destructor virtual\l}"];
+    batman [label="{batman|- m_detective, m_espera_detective : double\l- m_evidencias, m_detecciones : int\l|+ activar_detective()\l+ actualizar_habilidades(dt)\l+ recoger_evidencia()\l+ registrar_deteccion()\l}"];
+    civil [label="{civil|- m_siguiendo, m_a_salvo : bool\l|+ rescatar()\l+ llegar_a_salvo()\l}"];
+    guardia [label="{guardia|- m_conducta : conducta\l- m_patrulla : vector de punto\l- m_objetivo : optional de punto\l|+ actualizar(protagonista, ruido, dt, perfil, paredes)\l+ reiniciar_patrulla()\l}"];
+    percepcion [label="{percepcion|+ ver(origen, objetivo, angulo, perfil, paredes)\l+ oir(origen, ruido, intensidad, perfil)\l}"];
+    razonamiento [label="{razonamiento|+ decidir(ve, oye, hay_objetivo, queda_busqueda)\l}"];
+    accion [label="{accion|- m_ruta : vector de punto\l|+ avanzar(desde, hacia, rapidez, dt, paredes)\l+ reiniciar()\l}"];
+    aprendizaje [label="{aprendizaje|- m_encuentros : array de 3 int\l|+ registrar(posicion)\l+ zona_prioritaria()\l}"];
+    pendulo [label="{pendulo|- m_anclaje : punto\l- m_longitud, m_angulo, m_rapidez_angular : double\l|+ avanzar(gravedad, dt)\l+ posicion(), velocidad(), anclaje()\l}"];
+    reflector [label="{reflector|+ origen : punto\l+ central, amplitud, frecuencia, fase : double\l+ alcance, semi_apertura : double\l|+ angulo(tiempo, factor_rapidez)\l}"];
 
-    Partida -> Nivel [dir=back, arrowtail=diamond, label="0..1"];
-    Infiltracion -> Nivel [arrowhead=empty, constraint=false];
-    Rescate -> Nivel [arrowhead=empty, constraint=false];
-    Nivel -> Infiltracion [style=invis];
-    Nivel -> Rescate [style=invis];
-    Nivel -> Batman [dir=back, arrowtail=diamond];
-    Infiltracion -> Guardia [dir=back, arrowtail=diamond, label="2"];
-    Infiltracion -> Reflector [dir=back, arrowtail=diamond, label="2"];
-    Rescate -> Civil [dir=back, arrowtail=diamond, label="2"];
-    Rescate -> Pendulo [dir=back, arrowtail=diamond, label="0..1"];
-    Batman -> Personaje [arrowhead=empty, constraint=false];
-    Guardia -> Personaje [arrowhead=empty, constraint=false];
-    Civil -> Personaje [arrowhead=empty, constraint=false];
-    {rank=same; Infiltracion; Rescate; Personaje;}
-    {rank=same; Guardia; Batman; Civil;}
-    Guardia -> Percepcion [dir=back, arrowtail=diamond];
-    Guardia -> Razonamiento [dir=back, arrowtail=diamond];
-    Guardia -> Accion [dir=back, arrowtail=diamond];
-    Guardia -> Aprendizaje [dir=back, arrowtail=diamond];
+    partida -> nivel [dir=back, arrowtail=diamond, label="0..1"];
+    infiltracion -> nivel [arrowhead=empty, constraint=false];
+    rescate -> nivel [arrowhead=empty, constraint=false];
+    nivel -> infiltracion [style=invis];
+    nivel -> rescate [style=invis];
+    nivel -> batman [dir=back, arrowtail=diamond];
+    infiltracion -> guardia [dir=back, arrowtail=diamond, label="2"];
+    infiltracion -> reflector [dir=back, arrowtail=diamond, label="2"];
+    rescate -> civil [dir=back, arrowtail=diamond, label="2"];
+    rescate -> pendulo [dir=back, arrowtail=diamond, label="0..1"];
+    batman -> personaje [arrowhead=empty, constraint=false];
+    guardia -> personaje [arrowhead=empty, constraint=false];
+    civil -> personaje [arrowhead=empty, constraint=false];
+    {rank=same; infiltracion; rescate; personaje;}
+    {rank=same; guardia; batman; civil;}
+    guardia -> percepcion [dir=back, arrowtail=diamond];
+    guardia -> razonamiento [dir=back, arrowtail=diamond];
+    guardia -> accion [dir=back, arrowtail=diamond];
+    guardia -> aprendizaje [dir=back, arrowtail=diamond];
   }
 
-  Ventana -> Partida [dir=back, arrowtail=diamond];
-  Vista -> Partida [arrowhead=vee, style=dashed, label="consulta"];
+  ventana -> partida [dir=back, arrowtail=diamond];
+  vista -> partida [arrowhead=vee, style=dashed, label="consulta"];
 }

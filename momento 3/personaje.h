@@ -1,18 +1,22 @@
-#pragma once
+#ifndef PERSONAJE_H
+#define PERSONAJE_H
 
 #include "geometria.h"
 
-class Personaje {
+class personaje
+{
 public:
-    explicit Personaje(Punto posicion) : posicion_(posicion) {}
-    virtual ~Personaje() = default;
-    Punto posicion() const { return posicion_; }
-    Punto velocidad() const { return velocidad_; }
-    int orientacion() const { return orientacion_; }
-    void trasladar(Punto posicion, Punto velocidad = {});
+    explicit personaje(punto posicion);
+    virtual ~personaje();
+    punto posicion() const;
+    punto velocidad() const;
+    int orientacion() const;
+    void trasladar(punto posicion, punto velocidad = {});
 
 private:
-    Punto posicion_;
-    Punto velocidad_;
-    int orientacion_ = 1;
+    punto m_posicion;
+    punto m_velocidad;
+    int m_orientacion = 1;
 };
+
+#endif

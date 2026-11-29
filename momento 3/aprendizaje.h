@@ -1,4 +1,5 @@
-#pragma once
+#ifndef APRENDIZAJE_H
+#define APRENDIZAJE_H
 
 #include "geometria.h"
 
@@ -6,12 +7,15 @@
 #include <cstddef>
 #include <optional>
 
-class Aprendizaje {
+class aprendizaje
+{
 public:
-    void registrar(Punto posicion);
-    std::optional<std::size_t> zonaPrioritaria() const;
-    const std::array<int, 3>& encuentros() const { return encuentros_; }
+    void registrar(punto posicion);
+    std::optional<std::size_t> zona_prioritaria() const;
+    const std::array<int, 3>& encuentros() const;
 
 private:
-    std::array<int, 3> encuentros_{};
+    std::array<int, 3> m_encuentros{};
 };
+
+#endif
