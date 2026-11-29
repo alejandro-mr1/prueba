@@ -201,8 +201,10 @@ void rescate::mover(const entrada& controles, int direccion, double dt)
         velocidad.x = direccion * m_parametros.rapidez;
     }
 
-    punto siguiente{origen.x + velocidad.x * dt,
-                    origen.y + velocidad.y * dt + 0.5 * m_parametros.gravedad * dt * dt};
+    const double siguiente_x = origen.x + velocidad.x * dt;
+    const double siguiente_y_sin_gravedad = origen.y + velocidad.y * dt;
+    const double desplazamiento_por_gravedad = 0.5 * m_parametros.gravedad * dt * dt;
+    punto siguiente{siguiente_x, siguiente_y_sin_gravedad + desplazamiento_por_gravedad};
     velocidad.y += m_parametros.gravedad * dt;
     siguiente.x = std::clamp(siguiente.x, radio_tejado, m_ancho_mundo - radio_tejado);
     m_en_suelo = false;
@@ -259,7 +261,9 @@ void rescate::actualizar_civiles(double dt)
         if (muestra_retrasada != m_recorrido.end())
         {
             const punto siguiente = acercar(posicion, muestra_retrasada->posicion, 565.0 * dt);
-            civil_actual.trasladar(siguiente, (siguiente - posicion) * (1.0 / dt));
+            const punto desplazamiento = siguiente - posicion;
+            const punto velocidad = desplazamiento * (1.0 / dt);
+            civil_actual.trasladar(siguiente, velocidad);
         }
         if (m_salida.contiene(civil_actual.posicion()))
         {

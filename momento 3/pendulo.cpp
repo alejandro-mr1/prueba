@@ -12,7 +12,9 @@ pendulo::pendulo(punto anclaje, punto posicion_inicial, punto velocidad_inicial,
     {
         throw std::invalid_argument("La cuerda del gancho necesita una longitud válida.");
     }
-    m_rapidez_angular = producto(velocidad_inicial, {std::cos(m_angulo), -std::sin(m_angulo)}) / m_longitud;
+    const punto tangente{std::cos(m_angulo), -std::sin(m_angulo)};
+    const double velocidad_tangencial = producto(velocidad_inicial, tangente);
+    m_rapidez_angular = velocidad_tangencial / m_longitud;
     if (std::abs(m_rapidez_angular) < rapidez_minima)
     {
         m_rapidez_angular = rapidez_minima * orientacion;
@@ -21,18 +23,23 @@ pendulo::pendulo(punto anclaje, punto posicion_inicial, punto velocidad_inicial,
 
 void pendulo::avanzar(double gravedad, double dt)
 {
-    m_rapidez_angular -= (gravedad / m_longitud) * std::sin(m_angulo) * dt;
+    const double aceleracion_angular = (gravedad / m_longitud) * std::sin(m_angulo);
+    m_rapidez_angular -= aceleracion_angular * dt;
     m_angulo += m_rapidez_angular * dt;
 }
 
 punto pendulo::posicion() const
 {
-    return m_anclaje + punto{std::sin(m_angulo), std::cos(m_angulo)} * m_longitud;
+    const punto direccion_radial{std::sin(m_angulo), std::cos(m_angulo)};
+    const punto desplazamiento = direccion_radial * m_longitud;
+    return m_anclaje + desplazamiento;
 }
 
 punto pendulo::velocidad() const
 {
-    return punto{std::cos(m_angulo), -std::sin(m_angulo)} * (m_longitud * m_rapidez_angular);
+    const punto tangente{std::cos(m_angulo), -std::sin(m_angulo)};
+    const double velocidad_tangencial = m_longitud * m_rapidez_angular;
+    return tangente * velocidad_tangencial;
 }
 
 punto pendulo::anclaje() const

@@ -17,7 +17,9 @@ constexpr double radio_cenital = 11.0;
 
 double reflector::angulo(double tiempo, double factor_rapidez) const
 {
-    return central + amplitud * std::sin(tiempo * frecuencia * factor_rapidez + fase);
+    const double fase_actual = tiempo * frecuencia * factor_rapidez + fase;
+    const double desplazamiento_angular = amplitud * std::sin(fase_actual);
+    return central + desplazamiento_angular;
 }
 
 infiltracion::infiltracion()
@@ -123,7 +125,9 @@ void infiltracion::mover(const entrada& controles, double dt)
     {
         rapidez = 122.0;
     }
-    const punto desplazamiento = unitario(direccion_movimiento) * (rapidez * dt);
+    const punto direccion_unitaria = unitario(direccion_movimiento);
+    const double distancia_paso = rapidez * dt;
+    const punto desplazamiento = direccion_unitaria * distancia_paso;
     punto siguiente = origen;
     if (posicion_libre({origen.x + desplazamiento.x, origen.y}))
     {
@@ -133,7 +137,9 @@ void infiltracion::mover(const entrada& controles, double dt)
     {
         siguiente.y += desplazamiento.y;
     }
-    m_batman.trasladar(siguiente, (siguiente - origen) * (1.0 / dt));
+    const punto desplazamiento_real = siguiente - origen;
+    const punto velocidad = desplazamiento_real * (1.0 / dt);
+    m_batman.trasladar(siguiente, velocidad);
 }
 
 void infiltracion::interactuar(std::vector<evento>& eventos)
