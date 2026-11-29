@@ -32,11 +32,12 @@ infiltracion::infiltracion()
                    {{503, 153}, "Mapa de las azoteas"},
                    {{763, 254}, "Ubicación de los civiles"}}
 {
-    m_guardias.push_back(std::make_unique<guardia>(
+    m_guardias.reserve(2);
+    m_guardias.emplace_back(
         punto{194, 310},
-        std::vector<punto>{{317, 305}, {418, 266}, {579, 260}, {491, 144}, {334, 253}, {188, 307}}, true));
-    m_guardias.push_back(std::make_unique<guardia>(
-        punto{761, 432}, std::vector<punto>{{720, 349}, {742, 263}, {668, 264}, {640, 388}, {723, 429}}, false));
+        std::vector<punto>{{317, 305}, {418, 266}, {579, 260}, {491, 144}, {334, 253}, {188, 307}}, true);
+    m_guardias.emplace_back(punto{761, 432},
+                            std::vector<punto>{{720, 349}, {742, 263}, {668, 264}, {640, 388}, {723, 429}}, false);
 }
 
 const std::vector<rectangulo>& infiltracion::paredes() const
@@ -44,7 +45,7 @@ const std::vector<rectangulo>& infiltracion::paredes() const
     return m_paredes;
 }
 
-const std::vector<std::unique_ptr<guardia>>& infiltracion::guardias() const
+const std::vector<guardia>& infiltracion::guardias() const
 {
     return m_guardias;
 }
@@ -102,10 +103,10 @@ bool infiltracion::posicion_libre(punto posicion) const
 
 void infiltracion::mover(const entrada& controles, double dt)
 {
-    const punto origen = m_batman->posicion();
+    const punto origen = m_batman.posicion();
     const punto direccion_movimiento{static_cast<double>(controles.derecha - controles.izquierda),
                                      static_cast<double>(controles.abajo - controles.arriba)};
-    const bool detective = m_batman->detective_restante() > 0.0;
+    const bool detective = m_batman.detective_restante() > 0.0;
     double rapidez = 194.0;
     if (detective)
     {
@@ -125,26 +126,26 @@ void infiltracion::mover(const entrada& controles, double dt)
     {
         siguiente.y += desplazamiento.y;
     }
-    m_batman->trasladar(siguiente, (siguiente - origen) * (1.0 / dt));
+    m_batman.trasladar(siguiente, (siguiente - origen) * (1.0 / dt));
 }
 
 void infiltracion::interactuar(std::vector<evento>& eventos)
 {
-    const punto jugador = m_batman->posicion();
+    const punto jugador = m_batman.posicion();
     for (evidencia& pista : m_evidencias)
     {
         if (!pista.recogida && distancia(jugador, pista.posicion) <= 33.0 &&
             linea_libre(jugador, pista.posicion, m_paredes))
         {
             pista.recogida = true;
-            m_batman->recoger_evidencia();
+            m_batman.recoger_evidencia();
             m_aviso = pista.nombre;
             m_tiempo_aviso = 2.25;
             eventos.push_back(evento::evidencia);
             return;
         }
     }
-    if (m_salida.ampliado(23).contiene(jugador) && m_batman->evidencias() < 3)
+    if (m_salida.ampliado(23).contiene(jugador) && m_batman.evidencias() < 3)
     {
         m_aviso = "Faltan evidencias para salir";
         m_tiempo_aviso = 2.25;
@@ -153,15 +154,15 @@ void infiltracion::interactuar(std::vector<evento>& eventos)
 
 void infiltracion::actualizar_vigilancia(double ruido, double dt, std::vector<evento>& eventos)
 {
-    const punto jugador = m_batman->posicion();
+    const punto jugador = m_batman.posicion();
     double contacto = 0.0;
-    for (const std::unique_ptr<guardia>& vigilante : m_guardias)
+    for (guardia& vigilante : m_guardias)
     {
-        vigilante->actualizar(jugador, ruido, dt, m_perfil, m_paredes);
-        contacto = std::max(contacto, vigilante->contacto() / m_perfil.tiempo_deteccion_visual);
-        if (vigilante->conducta_actual() == conducta::perseguir &&
-            distancia(vigilante->posicion(), jugador) < 16.0 &&
-            linea_libre(vigilante->posicion(), jugador, m_paredes))
+        vigilante.actualizar(jugador, ruido, dt, m_perfil, m_paredes);
+        contacto = std::max(contacto, vigilante.contacto() / m_perfil.tiempo_deteccion_visual);
+        if (vigilante.conducta_actual() == conducta::perseguir &&
+            distancia(vigilante.posicion(), jugador) < 16.0 &&
+            linea_libre(vigilante.posicion(), jugador, m_paredes))
         {
             contacto = 1.0;
         }
@@ -191,20 +192,20 @@ void infiltracion::actualizar_vigilancia(double ruido, double dt, std::vector<ev
 
 void infiltracion::registrar_deteccion(std::vector<evento>& eventos)
 {
-    m_batman->registrar_deteccion();
+    m_batman.registrar_deteccion();
     eventos.push_back(evento::alerta);
     m_aviso = "Te descubrieron";
     m_tiempo_aviso = 2.0;
-    if (m_batman->detecciones() >= 3)
+    if (m_batman.detecciones() >= 3)
     {
         m_resultado = resultado::derrota;
         return;
     }
-    m_batman->trasladar(m_inicio);
-    m_batman->cancelar_detective();
-    for (const std::unique_ptr<guardia>& vigilante : m_guardias)
+    m_batman.trasladar(m_inicio);
+    m_batman.cancelar_detective();
+    for (guardia& vigilante : m_guardias)
     {
-        vigilante->reiniciar_patrulla();
+        vigilante.reiniciar_patrulla();
     }
     m_proteccion = 1.25;
     m_exposicion = 0.0;
@@ -224,10 +225,10 @@ void infiltracion::actualizar(const entrada& controles, double dt, std::vector<e
     {
         m_aviso = nullptr;
     }
-    m_batman->actualizar_habilidades(dt);
+    m_batman.actualizar_habilidades(dt);
     if (controles.detective)
     {
-        m_batman->activar_detective();
+        m_batman.activar_detective();
     }
     mover(controles, dt);
     if (controles.accion)
@@ -235,9 +236,9 @@ void infiltracion::actualizar(const entrada& controles, double dt, std::vector<e
         interactuar(eventos);
     }
     double ruido = 0.0;
-    if (norma(m_batman->velocidad()) > 1.0)
+    if (norma(m_batman.velocidad()) > 1.0)
     {
-        if (controles.sigilo || m_batman->detective_restante() > 0.0)
+        if (controles.sigilo || m_batman.detective_restante() > 0.0)
         {
             ruido = 0.19;
         }
@@ -247,8 +248,7 @@ void infiltracion::actualizar(const entrada& controles, double dt, std::vector<e
         }
     }
     actualizar_vigilancia(ruido, dt, eventos);
-    if (m_resultado == resultado::en_curso && m_batman->evidencias() == 3 &&
-        m_salida.contiene(m_batman->posicion()))
+    if (m_resultado == resultado::en_curso && m_batman.evidencias() == 3 && m_salida.contiene(m_batman.posicion()))
     {
         m_resultado = resultado::victoria;
     }

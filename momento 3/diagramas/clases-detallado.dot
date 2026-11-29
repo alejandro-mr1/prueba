@@ -24,9 +24,9 @@ digraph Clases {
     label="Lógica de juego · C++17";
     style=rounded; color="#699887";
     partida [label="{partida|- m_nivel : unique_ptr de nivel\l- m_pantalla : pantalla\l|+ iniciar()\l+ continuar_mision()\l+ reiniciar_nivel()\l+ volver_al_menu()\l+ actualizar(controles, dt, eventos)\l}"];
-    nivel [label="{«abstracta» nivel|# m_batman : unique_ptr de batman\l# m_resultado : resultado\l|+ actualizar(controles, dt, eventos) = 0\l+ batman_jugador() : const batman&\l+ resultado_actual() : resultado\l}"];
-    infiltracion [label="{infiltracion|- m_perfil : perfil_dificultad\l- m_paredes : vector de rectangulo\l- m_guardias : vector de unique_ptr\l- m_reflectores : vector de reflector\l- m_evidencias : vector de evidencia\l|+ actualizar(controles, dt, eventos)\l- interactuar(eventos)\l- actualizar_vigilancia(ruido, dt, eventos)\l}"];
-    rescate [label="{rescate|- m_parametros : parametros_rescate\l- m_techos : vector de rectangulo\l- m_civiles : vector de unique_ptr\l- m_pendulo : optional de pendulo\l- m_recorrido : deque de muestra\l|+ actualizar(controles, dt, eventos)\l+ anclaje_disponible()\l- aplicar_gancho(direccion, eventos)\l- actualizar_civiles(dt)\l}"];
+    nivel [label="{«abstracta» nivel|# m_batman : batman\l# m_resultado : resultado\l|+ actualizar(controles, dt, eventos) = 0\l+ batman_jugador() : const batman&\l+ resultado_actual() : resultado\l}"];
+    infiltracion [label="{infiltracion|- m_perfil : perfil_dificultad\l- m_paredes : vector de rectangulo\l- m_guardias : vector de guardia\l- m_reflectores : vector de reflector\l- m_evidencias : vector de evidencia\l|+ actualizar(controles, dt, eventos)\l- interactuar(eventos)\l- actualizar_vigilancia(ruido, dt, eventos)\l}"];
+    rescate [label="{rescate|- m_parametros : parametros_rescate\l- m_techos : vector de rectangulo\l- m_civiles : vector de civil\l- m_pendulo : optional de pendulo\l- m_recorrido : deque de muestra\l|+ actualizar(controles, dt, eventos)\l+ anclaje_disponible()\l- aplicar_gancho(direccion, eventos)\l- actualizar_civiles(dt)\l}"];
     personaje [label="{personaje|- m_posicion, m_velocidad : punto\l- m_orientacion : int\l|+ trasladar(posicion, velocidad)\l+ posicion(), velocidad(), orientacion()\l+ destructor virtual\l}"];
     batman [label="{batman|- m_detective, m_espera_detective : double\l- m_evidencias, m_detecciones : int\l|+ activar_detective()\l+ actualizar_habilidades(dt)\l+ recoger_evidencia()\l+ registrar_deteccion()\l}"];
     civil [label="{civil|- m_siguiendo, m_a_salvo : bool\l|+ rescatar()\l+ llegar_a_salvo()\l}"];

@@ -19,7 +19,6 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
-#include <memory>
 #include <optional>
 #include <stdexcept>
 #include <vector>
@@ -282,16 +281,16 @@ void vista::pintar_infiltracion(QPainter& p, const infiltracion& nivel_actual) c
         p.setBrush(oro);
         p.drawEllipse(punto_qt(foco.origen), 5, 5);
     }
-    for (const std::unique_ptr<guardia>& vigilante : nivel_actual.guardias())
+    for (const guardia& vigilante : nivel_actual.guardias())
     {
         QColor color = oro;
         int alfa = 69;
-        if (vigilante->conducta_actual() == conducta::perseguir)
+        if (vigilante.conducta_actual() == conducta::perseguir)
         {
             color = rojo;
             alfa = 128;
         }
-        cono(p, vigilante->posicion(), vigilante->angulo(), nivel_actual.perfil().alcance_vision,
+        cono(p, vigilante.posicion(), vigilante.angulo(), nivel_actual.perfil().alcance_vision,
              nivel_actual.perfil().semi_apertura, nivel_actual.paredes(), color, alfa);
     }
     sello_salida(p, geometria_qt(nivel_actual.salida()), protagonista.evidencias() == 3, QStringLiteral("SALIDA"));
@@ -348,12 +347,12 @@ void vista::pintar_infiltracion(QPainter& p, const infiltracion& nivel_actual) c
         }
         return 3;
     };
-    for (const std::unique_ptr<guardia>& vigilante : nivel_actual.guardias())
+    for (const guardia& vigilante : nivel_actual.guardias())
     {
-        const punto pos = vigilante->posicion();
-        const punto rumbo = direccion(vigilante->angulo());
+        const punto pos = vigilante.posicion();
+        const punto rumbo = direccion(vigilante.angulo());
         dibujar_personaje(p, m_guardia[cuadro_cenital(rumbo)], pos + punto{0, 7}, 40, rumbo.x < 0);
-        const conducta estado = vigilante->conducta_actual();
+        const conducta estado = vigilante.conducta_actual();
         if (estado != conducta::patrullar)
         {
             QString senal = QStringLiteral("?");
@@ -470,7 +469,7 @@ void vista::pintar_rescate(QPainter& p, const rescate& nivel_actual) const
     bool cerca_civil = false;
     for (std::size_t i = 0; i < nivel_actual.civiles().size(); ++i)
     {
-        const civil& civil_actual = *nivel_actual.civiles()[i];
+        const civil& civil_actual = nivel_actual.civiles()[i];
         const punto pos = civil_actual.posicion();
         if (civil_actual.a_salvo())
         {

@@ -26,9 +26,10 @@ rescate::rescate(parametros_rescate parametros)
     {
         throw std::invalid_argument("Parámetros de movimiento del rescate inválidos.");
     }
-    m_civiles.push_back(std::make_unique<civil>(punto{1362, 420}));
-    m_civiles.push_back(std::make_unique<civil>(punto{2400, 402}));
-    m_recorrido.push_back({0.0, m_batman->posicion()});
+    m_civiles.reserve(2);
+    m_civiles.emplace_back(punto{1362, 420});
+    m_civiles.emplace_back(punto{2400, 402});
+    m_recorrido.push_back({0.0, m_batman.posicion()});
 }
 
 const std::vector<rectangulo>& rescate::techos() const
@@ -41,7 +42,7 @@ const std::vector<punto>& rescate::anclajes() const
     return m_anclajes;
 }
 
-const std::vector<std::unique_ptr<civil>>& rescate::civiles() const
+const std::vector<civil>& rescate::civiles() const
 {
     return m_civiles;
 }
@@ -73,7 +74,7 @@ bool rescate::en_suelo() const
 
 std::optional<punto> rescate::anclaje_disponible() const
 {
-    const punto jugador = m_batman->posicion();
+    const punto jugador = m_batman.posicion();
     for (const punto punto_actual : m_anclajes)
     {
         const double alcance = distancia(jugador, punto_actual);
@@ -100,7 +101,7 @@ void rescate::aplicar_gancho(int direccion, std::vector<evento>& eventos)
         int orientacion = direccion;
         if (direccion == 0)
         {
-            if (anclaje->x >= m_batman->posicion().x)
+            if (anclaje->x >= m_batman.posicion().x)
             {
                 orientacion = 1;
             }
@@ -113,12 +114,12 @@ void rescate::aplicar_gancho(int direccion, std::vector<evento>& eventos)
         {
             m_preparacion_gancho = 0.24;
             m_direccion_gancho = orientacion;
-            m_batman->trasladar(m_batman->posicion(),
-                                {orientacion * m_parametros.rapidez, -m_parametros.impulso_normal});
+            m_batman.trasladar(m_batman.posicion(),
+                               {orientacion * m_parametros.rapidez, -m_parametros.impulso_normal});
             m_en_suelo = false;
             return;
         }
-        m_pendulo.emplace(*anclaje, m_batman->posicion(), m_batman->velocidad(), m_parametros.rapidez_gancho,
+        m_pendulo.emplace(*anclaje, m_batman.posicion(), m_batman.velocidad(), m_parametros.rapidez_gancho,
                           orientacion);
         m_en_suelo = false;
         eventos.push_back(evento::gancho);
@@ -159,7 +160,7 @@ bool rescate::aterrizar(punto anterior, punto& siguiente, punto& velocidad, cons
 void rescate::mover_pendulo(double dt)
 {
     m_pendulo->avanzar(m_parametros.gravedad, dt);
-    const punto origen = m_batman->posicion();
+    const punto origen = m_batman.posicion();
     punto siguiente = m_pendulo->posicion();
     punto velocidad = m_pendulo->velocidad();
     for (const rectangulo& techo : m_techos)
@@ -173,7 +174,7 @@ void rescate::mover_pendulo(double dt)
             break;
         }
     }
-    m_batman->trasladar(siguiente, velocidad);
+    m_batman.trasladar(siguiente, velocidad);
 }
 
 void rescate::mover(const entrada& controles, int direccion, double dt)
@@ -183,8 +184,8 @@ void rescate::mover(const entrada& controles, int direccion, double dt)
         mover_pendulo(dt);
         return;
     }
-    const punto origen = m_batman->posicion();
-    punto velocidad = m_batman->velocidad();
+    const punto origen = m_batman.posicion();
+    punto velocidad = m_batman.velocidad();
     if (m_en_suelo)
     {
         velocidad.x = direccion * m_parametros.rapidez;
@@ -216,17 +217,17 @@ void rescate::mover(const entrada& controles, int direccion, double dt)
             }
         }
     }
-    m_batman->trasladar(siguiente, velocidad);
+    m_batman.trasladar(siguiente, velocidad);
 }
 
 void rescate::rescatar_cercano(std::vector<evento>& eventos)
 {
-    for (const std::unique_ptr<civil>& civil_actual : m_civiles)
+    for (civil& civil_actual : m_civiles)
     {
-        if (!civil_actual->siguiendo() && !civil_actual->a_salvo() &&
-            distancia(civil_actual->posicion(), m_batman->posicion()) < 56.0)
+        if (!civil_actual.siguiendo() && !civil_actual.a_salvo() &&
+            distancia(civil_actual.posicion(), m_batman.posicion()) < 56.0)
         {
-            civil_actual->rescatar();
+            civil_actual.rescatar();
             eventos.push_back(evento::rescate);
         }
     }
@@ -235,7 +236,7 @@ void rescate::rescatar_cercano(std::vector<evento>& eventos)
 void rescate::actualizar_civiles(double dt)
 {
     const double tiempo = 180.0 - m_restante;
-    m_recorrido.push_back({tiempo, m_batman->posicion()});
+    m_recorrido.push_back({tiempo, m_batman.posicion()});
     while (m_recorrido.size() > 1 && m_recorrido[1].tiempo < tiempo - 1.0)
     {
         m_recorrido.pop_front();
@@ -243,7 +244,7 @@ void rescate::actualizar_civiles(double dt)
 
     for (std::size_t i = 0; i < m_civiles.size(); ++i)
     {
-        civil& civil_actual = *m_civiles[i];
+        civil& civil_actual = m_civiles[i];
         if (!civil_actual.siguiendo())
         {
             continue;
@@ -272,13 +273,13 @@ void rescate::reaparecer()
     m_pendulo.reset();
     m_preparacion_gancho = 0.0;
     m_en_suelo = true;
-    m_batman->trasladar(m_control);
+    m_batman.trasladar(m_control);
     m_recorrido.clear();
-    for (const std::unique_ptr<civil>& civil_actual : m_civiles)
+    for (civil& civil_actual : m_civiles)
     {
-        if (civil_actual->siguiendo())
+        if (civil_actual.siguiendo())
         {
-            civil_actual->trasladar({m_control.x - 21, m_control.y});
+            civil_actual.trasladar({m_control.x - 21, m_control.y});
         }
     }
 }
@@ -288,7 +289,7 @@ int rescate::a_salvo() const
     return static_cast<int>(std::count_if(m_civiles.begin(), m_civiles.end(),
                                           [](const auto& civil_actual)
                                           {
-                                              return civil_actual->a_salvo();
+                                              return civil_actual.a_salvo();
                                           }));
 }
 
@@ -304,7 +305,7 @@ void rescate::actualizar(const entrada& controles, double dt, std::vector<evento
         m_resultado = resultado::derrota;
         return;
     }
-    m_batman->actualizar_habilidades(dt);
+    m_batman.actualizar_habilidades(dt);
     const int direccion = controles.derecha - controles.izquierda;
     if (controles.gancho && m_preparacion_gancho == 0.0)
     {
@@ -319,7 +320,7 @@ void rescate::actualizar(const entrada& controles, double dt, std::vector<evento
             aplicar_gancho(m_direccion_gancho, eventos);
         }
     }
-    if (m_batman->posicion().y > 620.0)
+    if (m_batman.posicion().y > 620.0)
     {
         eventos.push_back(evento::alerta);
         reaparecer();
@@ -329,7 +330,7 @@ void rescate::actualizar(const entrada& controles, double dt, std::vector<evento
         rescatar_cercano(eventos);
     }
     actualizar_civiles(dt);
-    if (a_salvo() == static_cast<int>(m_civiles.size()) && m_salida.contiene(m_batman->posicion()))
+    if (a_salvo() == static_cast<int>(m_civiles.size()) && m_salida.contiene(m_batman.posicion()))
     {
         m_resultado = resultado::victoria;
     }

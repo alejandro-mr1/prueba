@@ -7,7 +7,6 @@
 #include "pendulo.h"
 
 #include <deque>
-#include <memory>
 #include <optional>
 #include <vector>
 
@@ -29,7 +28,7 @@ public:
 
     const std::vector<rectangulo>& techos() const;
     const std::vector<punto>& anclajes() const;
-    const std::vector<std::unique_ptr<civil>>& civiles() const;
+    const std::vector<civil>& civiles() const;
     const std::optional<pendulo>& pendulo_activo() const;
     std::optional<punto> anclaje_disponible() const;
     const rectangulo& salida() const;
@@ -56,7 +55,7 @@ private:
     parametros_rescate m_parametros;
     std::vector<rectangulo> m_techos;
     std::vector<punto> m_anclajes;
-    std::vector<std::unique_ptr<civil>> m_civiles;
+    std::vector<civil> m_civiles;
     std::optional<pendulo> m_pendulo;
     std::deque<muestra> m_recorrido;
     rectangulo m_salida{2590, 328, 130, 76};

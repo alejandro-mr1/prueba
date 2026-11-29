@@ -6,7 +6,6 @@
 #include "nivel.h"
 #include "percepcion.h"
 
-#include <memory>
 #include <vector>
 
 struct reflector
@@ -36,7 +35,7 @@ public:
     void actualizar(const entrada& controles, double dt, std::vector<evento>& eventos) override;
 
     const std::vector<rectangulo>& paredes() const;
-    const std::vector<std::unique_ptr<guardia>>& guardias() const;
+    const std::vector<guardia>& guardias() const;
     const std::vector<reflector>& reflectores() const;
     const std::vector<evidencia>& evidencias() const;
     const perfil_dificultad& perfil() const;
@@ -57,7 +56,7 @@ private:
     rectangulo m_salida{469, 47, 76, 59};
     perfil_dificultad m_perfil;
     std::vector<rectangulo> m_paredes;
-    std::vector<std::unique_ptr<guardia>> m_guardias;
+    std::vector<guardia> m_guardias;
     std::vector<reflector> m_reflectores;
     std::vector<evidencia> m_evidencias;
     double m_tiempo = 0.0;

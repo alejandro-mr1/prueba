@@ -1,12 +1,10 @@
 #ifndef NIVEL_H
 #define NIVEL_H
 
+#include "batman.h"
 #include "geometria.h"
 
-#include <memory>
 #include <vector>
-
-class batman;
 
 struct entrada
 {
@@ -45,7 +43,7 @@ public:
 
 protected:
     explicit nivel(punto inicio);
-    std::unique_ptr<batman> m_batman;
+    batman m_batman;
     resultado m_resultado = resultado::en_curso;
 };
 
