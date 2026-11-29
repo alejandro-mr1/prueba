@@ -15,10 +15,18 @@ void aprendizaje::registrar(punto posicion)
 
 std::optional<std::size_t> aprendizaje::zona_prioritaria() const
 {
-    const std::array<int, 3>::const_iterator mayor = std::max_element(m_encuentros.begin(), m_encuentros.end());
-    if (*mayor == 0)
+    std::size_t zona_mayor = 0;
+    for (std::size_t zona = 1; zona < m_encuentros.size(); ++zona)
+    {
+        // en caso de empate se conserva la primera zona.
+        if (m_encuentros[zona] > m_encuentros[zona_mayor])
+        {
+            zona_mayor = zona;
+        }
+    }
+    if (m_encuentros[zona_mayor] == 0)
     {
         return std::nullopt;
     }
-    return static_cast<std::size_t>(mayor - m_encuentros.begin());
+    return zona_mayor;
 }

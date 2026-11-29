@@ -45,11 +45,15 @@ std::vector<punto> buscar_ruta(punto origen, punto destino, const std::vector<re
     std::array<bool, total_celdas> bloqueada{};
     for (int i = 0; i < total_celdas; ++i)
     {
-        bloqueada[i] = std::any_of(paredes.begin(), paredes.end(),
-                                   [&](const rectangulo& pared)
-                                   {
-                                       return pared.ampliado(radio_guardia).contiene(centro(i));
-                                   });
+        const punto centro_celda = centro(i);
+        for (const rectangulo& pared : paredes)
+        {
+            if (pared.ampliado(radio_guardia).contiene(centro_celda))
+            {
+                bloqueada[i] = true;
+                break;
+            }
+        }
     }
     const int inicio = celda_cercana(origen, bloqueada);
     const int final = celda_cercana(destino, bloqueada);

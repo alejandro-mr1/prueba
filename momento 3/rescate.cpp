@@ -286,11 +286,15 @@ void rescate::reaparecer()
 
 int rescate::a_salvo() const
 {
-    return static_cast<int>(std::count_if(m_civiles.begin(), m_civiles.end(),
-                                          [](const auto& civil_actual)
-                                          {
-                                              return civil_actual.a_salvo();
-                                          }));
+    int cantidad = 0;
+    for (const civil& civil_actual : m_civiles)
+    {
+        if (civil_actual.a_salvo())
+        {
+            ++cantidad;
+        }
+    }
+    return cantidad;
 }
 
 void rescate::actualizar(const entrada& controles, double dt, std::vector<evento>& eventos)

@@ -92,13 +92,20 @@ const char* infiltracion::aviso() const
 
 bool infiltracion::posicion_libre(punto posicion) const
 {
-    return posicion.x >= radio_cenital && posicion.x <= ancho_vista - radio_cenital &&
-           posicion.y >= radio_cenital && posicion.y <= alto_vista - radio_cenital &&
-           std::none_of(m_paredes.begin(), m_paredes.end(),
-                        [&](const rectangulo& pared)
-                        {
-                            return pared.ampliado(radio_cenital).contiene(posicion);
-                        });
+    const bool dentro_del_escenario = posicion.x >= radio_cenital && posicion.x <= ancho_vista - radio_cenital &&
+                                      posicion.y >= radio_cenital && posicion.y <= alto_vista - radio_cenital;
+    if (!dentro_del_escenario)
+    {
+        return false;
+    }
+    for (const rectangulo& pared : m_paredes)
+    {
+        if (pared.ampliado(radio_cenital).contiene(posicion))
+        {
+            return false;
+        }
+    }
+    return true;
 }
 
 void infiltracion::mover(const entrada& controles, double dt)
@@ -167,14 +174,17 @@ void infiltracion::actualizar_vigilancia(double ruido, double dt, std::vector<ev
             contacto = 1.0;
         }
     }
-    const bool iluminado = std::any_of(m_reflectores.begin(), m_reflectores.end(),
-                                       [&](const reflector& foco)
-                                       {
-                                           return dentro_de_cono(foco.origen, jugador,
-                                                                 foco.angulo(m_tiempo, m_perfil.rapidez_reflector),
-                                                                 foco.alcance, foco.semi_apertura) &&
-                                                  linea_libre(foco.origen, jugador, m_paredes);
-                                       });
+    bool iluminado = false;
+    for (const reflector& foco : m_reflectores)
+    {
+        const double angulo = foco.angulo(m_tiempo, m_perfil.rapidez_reflector);
+        if (dentro_de_cono(foco.origen, jugador, angulo, foco.alcance, foco.semi_apertura) &&
+            linea_libre(foco.origen, jugador, m_paredes))
+        {
+            iluminado = true;
+            break;
+        }
+    }
     if (iluminado)
     {
         m_exposicion = m_exposicion + dt;
