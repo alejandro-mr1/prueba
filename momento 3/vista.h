@@ -21,9 +21,16 @@ protected:
     void paintEvent(QPaintEvent* evento_actual) override;
 
 private:
-    void pintar_menu(QPainter& p) const;
-    void pintar_infiltracion(QPainter& p, const infiltracion& nivel_actual) const;
-    void pintar_rescate(QPainter& p, const rescate& nivel_actual) const;
+    void pintar_menu(QPainter& pintor) const;
+
+    void pintar_infiltracion(QPainter& pintor, const infiltracion& nivel_actual) const;
+    bool pintar_evidencias(QPainter& pintor, const infiltracion& nivel_actual, bool detective) const;
+    void pintar_personajes_infiltracion(QPainter& pintor, const infiltracion& nivel_actual) const;
+
+    void pintar_rescate(QPainter& pintor, const rescate& nivel_actual) const;
+    bool pintar_civiles(QPainter& pintor, const rescate& nivel_actual) const;
+    void pintar_batman_lateral(QPainter& pintor, const rescate& nivel_actual, bool cerca_de_civil,
+                               bool anclaje_disponible) const;
 
     const partida& m_partida;
     QPixmap m_callejones;
