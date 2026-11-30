@@ -22,10 +22,7 @@ audio::audio()
     QObject::connect(&m_ambiente, &QSoundEffect::statusChanged, &m_ambiente,
                      [this]
                      {
-                         if (m_ambiente.isLoaded() && m_ambiente_activo && !m_ambiente.isPlaying())
-                         {
-                             m_ambiente.play();
-                         }
+                         iniciar_ambiente_si_listo();
                      });
 }
 
@@ -35,8 +32,14 @@ void audio::ambiente(bool activo)
     if (!activo)
     {
         m_ambiente.stop();
+        return;
     }
-    else if (m_ambiente.isLoaded() && !m_ambiente.isPlaying())
+    iniciar_ambiente_si_listo();
+}
+
+void audio::iniciar_ambiente_si_listo()
+{
+    if (m_ambiente.isLoaded() && m_ambiente_activo && !m_ambiente.isPlaying())
     {
         m_ambiente.play();
     }

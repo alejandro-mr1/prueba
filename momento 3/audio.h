@@ -13,6 +13,8 @@ public:
     void reproducir(evento evento_actual);
 
 private:
+    void iniciar_ambiente_si_listo();
+
     QSoundEffect m_ambiente;
     QSoundEffect m_evidencia;
     QSoundEffect m_alerta;
