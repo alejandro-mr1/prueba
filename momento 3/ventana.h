@@ -31,9 +31,15 @@ protected:
     void changeEvent(QEvent* evento) override;
 
 private:
+    void configurar_ventana();
+    void configurar_interfaz();
+    void conectar_senales();
+    void configurar_temporizador();
+
     void actualizar();
     void sincronizar_pantalla();
     void ejecutar_accion_principal();
+    void volver_al_menu();
     entrada entrada_actual();
 
     partida m_partida;

@@ -14,6 +14,7 @@ namespace
 {
 // el paso fijo separa el avance de la simulación del ritmo de dibujo.
 constexpr double paso = 1.0 / 120.0;
+constexpr double maximo_transcurrido = 0.20;
 const QString estilo = QStringLiteral(R"(
     QWidget { color: #f4f5ef; font-size: 14px; }
     QFrame#panel { background-color: rgba(13, 18, 27, 246); border: 1px solid #465363; border-radius: 12px; }
@@ -33,11 +34,24 @@ ventana::ventana()
       m_categoria(new QLabel(m_panel)), m_titulo(new QLabel(m_panel)), m_descripcion(new QLabel(m_panel)),
       m_principal(new QPushButton(m_panel)), m_menu(new QPushButton(QStringLiteral("Volver al menú"), m_panel))
 {
+    configurar_ventana();
+    configurar_interfaz();
+    conectar_senales();
+    configurar_temporizador();
+    sincronizar_pantalla();
+}
+
+void ventana::configurar_ventana()
+{
     setWindowTitle(QStringLiteral("Batman: Operación Bronx"));
     setMinimumSize(800, 480);
     resize(1120, 650);
     setFocusPolicy(Qt::StrongFocus);
     setStyleSheet(estilo);
+}
+
+void ventana::configurar_interfaz()
+{
     m_capas->setContentsMargins(0, 0, 0, 0);
     m_capas->addWidget(m_vista, 0, 0, 1, 3);
     m_capas->setColumnStretch(0, 1);
@@ -62,17 +76,19 @@ ventana::ventana()
     contenido->addSpacing(5);
     contenido->addWidget(m_principal);
     contenido->addWidget(m_menu);
+}
+
+void ventana::conectar_senales()
+{
     connect(m_principal, &QPushButton::clicked, this, &ventana::ejecutar_accion_principal);
-    connect(m_menu, &QPushButton::clicked, this,
-            [this]
-            {
-                m_partida.volver_al_menu();
-                sincronizar_pantalla();
-            });
+    connect(m_menu, &QPushButton::clicked, this, &ventana::volver_al_menu);
     connect(&m_pulso, &QTimer::timeout, this, &ventana::actualizar);
+}
+
+void ventana::configurar_temporizador()
+{
     m_pulso.setTimerType(Qt::PreciseTimer);
     m_pulso.start(16);
-    sincronizar_pantalla();
 }
 
 void ventana::sincronizar_pantalla()
@@ -157,11 +173,17 @@ void ventana::ejecutar_accion_principal()
         m_partida.reiniciar_nivel();
         break;
     case pantalla::victoria:
-        m_partida.volver_al_menu();
-        break;
+        volver_al_menu();
+        return;
     case pantalla::jugando:
         return;
     }
+    sincronizar_pantalla();
+}
+
+void ventana::volver_al_menu()
+{
+    m_partida.volver_al_menu();
     sincronizar_pantalla();
 }
 
@@ -179,13 +201,13 @@ entrada ventana::entrada_actual()
 
 void ventana::actualizar()
 {
-    const double transcurrido = m_reloj.nsecsElapsed() * 1e-9;
+    const double transcurrido_segundos = m_reloj.nsecsElapsed() * 1e-9;
     m_reloj.restart();
     if (m_partida.pantalla_actual() != pantalla::jugando)
     {
         return;
     }
-    m_acumulado += std::min(transcurrido, 0.20);
+    m_acumulado += std::min(transcurrido_segundos, maximo_transcurrido);
     m_eventos.clear();
     while (m_acumulado >= paso && m_partida.pantalla_actual() == pantalla::jugando)
     {
